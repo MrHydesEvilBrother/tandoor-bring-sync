@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-beta.1 (2026-12-02)
+
+
+### Bug Fixes
+
+* align release metadata for the clean repository ([bcb24c0](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/commit/bcb24c0825272651a9786143fc1b5b28d925b223))
+
+## Changelog
+
 Release entries for this repository are generated from reviewed release pull requests.
 
 ## Upgrade notes for the initial beta
