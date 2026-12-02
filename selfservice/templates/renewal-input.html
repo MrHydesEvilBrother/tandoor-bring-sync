@@ -1,0 +1,10 @@
+<section class="card">
+<h2>${t_renewal_start}</h2><p>${t_renewal_intro}</p>
+<form method="post" action="${actions}/renewal/preview">
+<input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="revision" value="${revision}">
+<label for="renew-token">${t_renewal_token}</label><input id="renew-token" name="tandoor_token" type="password" maxlength="4096" autocomplete="off">
+<label for="renew-email">${t_renewal_email}</label><input id="renew-email" name="bring_email" type="email" maxlength="320" autocomplete="username">
+<label for="renew-password">${t_renewal_password}</label><input id="renew-password" name="bring_password" type="password" maxlength="4096" autocomplete="current-password">
+<div class="actions"><button class="primary" type="submit">${t_step_preview}</button></div>
+</form>${cancel}
+</section>

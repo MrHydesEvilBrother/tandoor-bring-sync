@@ -1,0 +1,10 @@
+<section class="card"><div class="card-heading"><span class="pill">${t_step_bring}</span><h2>${t_bring_heading}</h2><p>${t_bring_intro}</p></div>
+<div class="success-line">✓ ${t_token_verified}</div>
+${reuse}${manual_start}
+<form id="email-login" method="post" action="${actions}/setup/bring"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}">
+<label for="email">${t_email}</label><input id="email" name="email" type="email" required maxlength="320" autocomplete="username">
+<label for="password">${t_password}</label><details class="field-help"><summary aria-label="${t_bring_help_label}">?</summary><p>${t_bring_password_help}</p></details>
+<input id="password" name="password" type="password" required maxlength="4096" autocomplete="current-password" aria-describedby="password-note"><p class="field-note" id="password-note">${t_password_note}</p>
+<div class="actions"><span class="muted">${t_no_sync_yet}</span><button class="primary" type="submit">${t_discover_lists} →</button></div></form>
+<div class="social"><h3>${t_social_heading}</h3><p>${t_social_intro}</p><p class="field-note">${setup_lifetime}</p>${social_help}</div>${manual_end}</section>
+${back}

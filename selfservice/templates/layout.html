@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="${language}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${t_app_title}</title><script src="${public}/assets/ui.js" defer></script><link rel="stylesheet" href="${public}/assets/style.css"></head>
+<body>
+<a class="skip" href="#main">${t_skip}</a>
+<header class="topbar"><a class="brand" href="${public}/"><span class="brand-mark" aria-hidden="true">↔</span><span>Tandoor <span class="muted">/</span> Bring!<small>${t_brand_subtitle}</small></span></a>
+<div class="header-tools"><a href="#help">${t_help}</a>${language_form}</div></header>
+<main id="main" class="shell" tabindex="-1">
+<div class="page-heading"><p class="eyebrow">${eyebrow}</p><h1>${heading}</h1><p class="lead">${subtitle}</p></div>
+<div class="workspace"><aside class="sidebar">${steps}<div class="privacy"><span class="mini-icon" aria-hidden="true">✓</span><h2>${t_private_title}</h2><p>${t_private_body}</p></div></aside>
+<div class="content">${notice}${content}</div></div>
+<section id="help" class="help-section"><div><p class="eyebrow">${t_help_eyebrow}</p><h2>${t_help_heading}</h2></div>${help}</section>
+</main>
+<footer><strong>Tandoor Bring Sync <span class="version">v${version}</span></strong>${footer_credits}<p>${t_disclaimer}</p></footer>
+</body></html>
+

@@ -1,0 +1,46 @@
+# Standalone prebuilt stack for Traefik with Docker Compose or Portainer.
+# Configure the existing Traefik network and Tandoor origin in .env.
+services:
+  tandoor_bring:
+    image: ghcr.io/mrhydesevilbrother/tandoor-bring-sync:${IMAGE_TAG:?Choose a published IMAGE_TAG; see docs/GHCR.md}
+    pull_policy: missing
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 384m
+    cpus: 1
+    environment:
+      TANDOOR_URL: ${TANDOOR_URL:?Set the public HTTPS Tandoor origin without a path}
+      TANDOOR_INSTANCE_ID: ${TANDOOR_INSTANCE_ID:?Set a unique UUIDv4 for this Tandoor installation}
+      PUBLIC_PATH: ${PUBLIC_PATH:-/bring-sync}
+      TANDOOR_SESSION_COOKIE: ${TANDOOR_SESSION_COOKIE:-sessionid}
+      BRIDGE_DATA: /data
+    volumes:
+      - bridge_data:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001
+    networks:
+      - proxy_net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:?Set TRAEFIK_NETWORK}"
+      - "traefik.http.routers.tandoor-bring.rule=Host(`${TANDOOR_HOST:?Set TANDOOR_HOST to your Tandoor hostname}`) && (Path(`${PUBLIC_PATH:-/bring-sync}`) || PathPrefix(`${PUBLIC_PATH:-/bring-sync}/`))"
+      - "traefik.http.routers.tandoor-bring.priority=${TRAEFIK_ROUTER_PRIORITY:-100}"
+      - "traefik.http.routers.tandoor-bring.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+      - "traefik.http.routers.tandoor-bring.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.tandoor-bring.middlewares=tandoor-bring-strip"
+      - "traefik.http.middlewares.tandoor-bring-strip.stripprefix.prefixes=${PUBLIC_PATH:-/bring-sync}"
+      - "traefik.http.services.tandoor-bring.loadbalancer.server.port=8080"
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+volumes:
+  bridge_data:
+networks:
+  proxy_net:
+    external: true
+    name: ${TRAEFIK_NETWORK:?Set TRAEFIK_NETWORK}

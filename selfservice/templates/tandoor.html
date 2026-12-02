@@ -1,0 +1,9 @@
+<section class="card"><div class="card-heading"><span class="pill">${t_step_tandoor}</span><h2>${t_token_heading}</h2><p>${t_token_intro}</p></div>
+${reuse}${manual_start}
+<a class="external-link" href="${token_url}" target="_blank" rel="noopener noreferrer">${t_open_token_settings} <span aria-hidden="true">↗</span></a>
+<p class="field-note">${t_token_settings_fallback}</p>
+<p class="field-note">${setup_lifetime}</p>
+<form method="post" action="${actions}/setup/tandoor"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}">
+<label for="token">${t_token_label}</label><details class="field-help"><summary aria-label="${t_token_help_label}">?</summary><p>${t_token_help}</p></details>
+<input id="token" name="token" type="password" required maxlength="4096" autocomplete="off" spellcheck="false" aria-describedby="token-note">
+<p id="token-note" class="field-note">${t_token_permissions}</p><div class="actions"><span class="muted">${t_no_sync_yet}</span><button class="primary" type="submit">${t_verify_tandoor} →</button></div></form>${manual_end}</section>

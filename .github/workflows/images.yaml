@@ -1,0 +1,163 @@
+name: Manually authorize GHCR images (private by default)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Private test or already reviewed Release Please release
+        type: choice
+        options: [private-test, release]
+        default: private-test
+      visibility:
+        description: Private by default; public releases require separate prior approval and gate
+        type: choice
+        options: [private, public]
+        default: private
+      sha:
+        description: Exact reviewed main source SHA with successful main CI
+        required: true
+        type: string
+      release_tag:
+        description: Only for release mode; exact existing vVERSION tag
+        type: string
+      authorization:
+        description: Type publish-private-test or publish-private-release (public releases need publish-public-release)
+        required: true
+        type: string
+      verified_package_id:
+        description: Confirm the verified new package ID after checking its repository link and visibility.
+        required: true
+        type: string
+      create_alias:
+        description: Release only; create beta/latest if absent (existing aliases are maintained)
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: ghcr-publication
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      packages: read
+    outputs:
+      plan: ${{ steps.policy.outputs.plan }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        id: policy
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          PRIVATE_GATE: ${{ vars.GHCR_PRIVATE_TEST_ENABLED }}
+          RELEASE_GATE: ${{ vars.GHCR_RELEASE_ENABLED }}
+          PUBLIC_GATE: ${{ vars.GHCR_PUBLIC_RELEASE_ENABLED }}
+          TARGET_REPOSITORY_ID: ${{ vars.GHCR_TARGET_REPOSITORY_ID }}
+          TARGET_PACKAGE_ID: ${{ vars.GHCR_TARGET_PACKAGE_ID }}
+        with:
+          script: |
+            const policy = require('./.github/scripts/image-policy.cjs');
+            const plan = await policy({github, context, inputs:JSON.parse(process.env.INPUTS),
+              gates:{privateTest:process.env.PRIVATE_GATE,release:process.env.RELEASE_GATE,publicRelease:process.env.PUBLIC_GATE,
+                repositoryId:process.env.TARGET_REPOSITORY_ID,packageId:process.env.TARGET_PACKAGE_ID}});
+            core.setOutput('plan', JSON.stringify(plan));
+            core.info(JSON.stringify(plan));
+  build:
+    needs: authorize
+    uses: ./.github/workflows/image-build.yaml
+    permissions:
+      contents: read
+    with:
+      source_sha: ${{ fromJSON(needs.authorize.outputs.plan).sha }}
+      policy_sha: ${{ github.sha }}
+      upload_image_artifact: true
+  publish:
+    needs: [authorize, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ fromJSON(needs.authorize.outputs.plan).environment }}
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: image-*
+          path: artifacts
+      - name: Revalidate authorization after build and environment approval
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          INPUTS: ${{ toJSON(inputs) }}
+          EXPECTED_PLAN: ${{ needs.authorize.outputs.plan }}
+          PRIVATE_GATE: ${{ vars.GHCR_PRIVATE_TEST_ENABLED }}
+          RELEASE_GATE: ${{ vars.GHCR_RELEASE_ENABLED }}
+          PUBLIC_GATE: ${{ vars.GHCR_PUBLIC_RELEASE_ENABLED }}
+          TARGET_REPOSITORY_ID: ${{ vars.GHCR_TARGET_REPOSITORY_ID }}
+          TARGET_PACKAGE_ID: ${{ vars.GHCR_TARGET_PACKAGE_ID }}
+        with:
+          script: |
+            const policy = require('./.github/scripts/image-policy.cjs');
+            const actual = await policy({github, context, inputs:JSON.parse(process.env.INPUTS),
+              gates:{privateTest:process.env.PRIVATE_GATE,release:process.env.RELEASE_GATE,publicRelease:process.env.PUBLIC_GATE,
+                repositoryId:process.env.TARGET_REPOSITORY_ID,packageId:process.env.TARGET_PACKAGE_ID}});
+            const expected = JSON.parse(process.env.EXPECTED_PLAN);
+            if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error('Authorization changed during build');
+      - name: Verify package identity and full repository association before registry login
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          PLAN: ${{ needs.authorize.outputs.plan }}
+          APPROVED_IDENTITY: ${{ secrets.GHCR_APPROVED_IDENTITY }}
+        with:
+          github-token: ${{ secrets.GHCR_METADATA_READ_TOKEN || github.token }}
+          script: |
+            const {verifyPackage} = require('./.github/scripts/image-policy.cjs');
+            const plan = JSON.parse(process.env.PLAN);
+            if (process.env.APPROVED_IDENTITY !== `${plan.repositoryId}:${plan.packageId}`) {
+              throw new Error('Protected environment has not approved the target repository and package IDs');
+            }
+            await verifyPackage(github, context.repo, plan);
+      - name: Install registry transport
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Verify tested artifacts and publish once
+        env:
+          PLAN: ${{ needs.authorize.outputs.plan }}
+          GHCR_TOKEN: ${{ github.token }}
+          REGISTRY_AUTH_FILE: ${{ runner.temp }}/ghcr-auth.json
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from scripts.image_bundle import bundle
+          p=json.loads(os.environ['PLAN'])
+          bundle(sorted(Path('artifacts').glob('*/image.tar')), 'tested.tar', p['sha'], p['version'], ['amd64','arm64'], p['epoch'])
+          subprocess.run(['skopeo','login','--username',os.environ['GITHUB_ACTOR'],'--password-stdin','ghcr.io'],
+              input=os.environ.pop('GHCR_TOKEN').encode(),check=True)
+          command=['python','scripts/publish_image.py','tested.tar','--revision',p['sha'],'--version',p['version'],'--tag',p['tag']]
+          if p['createAlias']: command.append('--create-alias')
+          subprocess.run(command,check=True)
+          PY
+      - name: Verify authorized package identity and visibility after publication
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          PLAN: ${{ needs.authorize.outputs.plan }}
+        with:
+          github-token: ${{ secrets.GHCR_METADATA_READ_TOKEN || github.token }}
+          script: |
+            const {verifyPackage} = require('./.github/scripts/image-policy.cjs');
+            const plan = JSON.parse(process.env.PLAN);
+            await verifyPackage(github, context.repo, plan);
+      - name: Remove registry credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/ghcr-auth.json"

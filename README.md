@@ -1,0 +1,42 @@
+# Tandoor ↔ Bring! Sync
+
+**English** · [Deutsch](README.de.md)
+
+A self-hosted bridge that sends shopping-list items from Tandoor Recipes to Bring!
+and keeps linked items checked or unchecked in both apps. Sign in through your
+existing Tandoor session and choose which lists to connect.
+
+## What it does
+
+- Send open Tandoor items with their names, amounts and units to Bring!.
+- Sync completion and reopening in both directions for linked items.
+- Set up independent connections with encrypted credentials and a preview before activation.
+- Preserve unrelated Bring! items and pause conflicting changes for review.
+- Resume paused and archived mappings after qualifying Tandoor changes or a reviewed manual archive action.
+
+New Bring! items and free-text edits do not flow back to Tandoor. Deletion is off
+by default. Optional Tandoor → Bring! removal has safeguards and limits. Run one
+instance per data volume. [User guide](docs/USER_GUIDE.md)
+
+## Install
+
+The [installation guide](docs/INSTALL.md) walks through Docker Compose or
+Portainer and the HTTPS reverse proxy. A public GHCR image can be pulled
+anonymously using `docker-compose.yml` and `.env`. A GitHub source release and a container
+image are published separately.
+
+## Documentation
+
+- [Use the bridge](docs/USER_GUIDE.md)
+- [Update, back up and recover](docs/MAINTENANCE.md)
+- [Configure a reverse proxy](docs/REVERSE_PROXY.md) and [troubleshoot](docs/TROUBLESHOOTING.md)
+- [Security](SECURITY.md), [compatibility](docs/COMPATIBILITY.md) and [third-party notices](THIRD_PARTY_NOTICES.md)
+- [Complete English and German documentation index](docs/INDEX.md)
+
+## Project status
+
+Beta software. See [GHCR tags and availability](docs/GHCR.md#tags-and-availability)
+and [compatibility and verification boundaries](docs/COMPATIBILITY.md).
+
+This is an unofficial integration independent of Tandoor Recipes and Bring! Labs AG.
+It uses an unofficial Bring! API that can change. [Changelog](CHANGELOG.md)

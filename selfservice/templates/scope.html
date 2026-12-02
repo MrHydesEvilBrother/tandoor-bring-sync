@@ -1,0 +1,7 @@
+<section class="card"><div class="card-heading"><span class="pill">${t_step_scope}</span><h2>${t_scope_heading}</h2><p>${t_scope_intro}</p></div>
+<div class="list-pair"><span><small>Tandoor</small><strong>${source_name}</strong></span><span class="sync-arrow" aria-hidden="true">→</span><span><small>Bring!</small><strong>${target_name}</strong></span></div>
+<form method="post" action="${actions}/setup/scope"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}">
+<fieldset><legend>${t_scope}</legend><label class="radio-card"><input type="radio" name="mode" value="own" ${own_checked}><span><strong>${t_own}</strong><small>${t_own_help}</small></span></label><label class="radio-card"><input type="radio" name="mode" value="shared" ${shared_checked}><span><strong>${t_shared}</strong><small>${t_shared_help}</small></span></label></fieldset>
+${deletion_option}<details class="inline-help"><summary>${t_scope_help_heading}</summary><p>${t_scope_help}</p></details>
+<div class="actions"><span class="muted">${t_preview_read_only}</span><button class="primary" type="submit">${t_generate_preview} →</button></div></form></section>${back}
+

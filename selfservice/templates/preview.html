@@ -1,0 +1,8 @@
+<section class="card"><div class="card-heading"><span class="pill">${t_step_preview}</span><h2>${t_preview_heading}</h2><p>${t_preview_intro}</p></div>
+<div class="list-pair"><span><small>Tandoor</small><strong>${source_name}</strong></span><span class="sync-arrow" aria-hidden="true">→</span><span><small>Bring!</small><strong>${target_name}</strong></span></div><p class="scope-label">${scope}</p>
+<div class="metrics"><div><strong>${eligible}</strong><span>${t_eligible_items}</span></div><div><strong>${additions}</strong><span>${t_expected_additions}</span></div><div><strong>0</strong><span>${t_preview_deletions}</span></div></div>
+<p>${deletion_status}</p><p>${t_source_matching}: <strong>${equivalent}</strong></p>${source_changes}${source_review}
+<details class="inline-help" open><summary>${t_items_to_add}</summary><ul class="item-list">${items}</ul><p class="field-note">${items_note}</p></details>
+${replacement_review}${reconciliation}<div class="notice info"><strong>${t_preview_safe_title}</strong><p>${t_preview_safe_body}</p></div><p class="field-note">${t_preview_revalidation}</p>
+${ownership_review}<form method="post" action="${actions}/setup/activate"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}">${reconcile_approval}${replacement_ack}<label class="confirmation"><input type="checkbox" name="confirm" value="yes" required><span>${t_confirm_activation}</span></label><div class="actions"><span class="muted">${flow_note}</span><button class="primary" type="submit" ${activation_disabled}>${activate_label} →</button></div></form></section>${back}${cancel}
+

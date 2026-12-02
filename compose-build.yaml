@@ -1,0 +1,37 @@
+# Optional local source build. Keep the same Compose project/service/volume identity.
+services:
+  tandoor_bring:
+    image: tandoor-bring-sync:local
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 384m
+    cpus: 1
+    environment:
+      TANDOOR_URL: ${TANDOOR_URL:?Set the public HTTPS Tandoor origin}
+      TANDOOR_INSTANCE_ID: ${TANDOOR_INSTANCE_ID:?Set a unique UUIDv4 for this Tandoor installation}
+      PUBLIC_PATH: ${PUBLIC_PATH:-/bring-sync}
+      TANDOOR_SESSION_COOKIE: ${TANDOOR_SESSION_COOKIE:-sessionid}
+      BRIDGE_DATA: /data
+    volumes:
+      - bridge_data:/data
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001
+    # Host reverse proxies only. This is not a public application endpoint.
+    ports:
+      - "127.0.0.1:${BRIDGE_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+volumes:
+  bridge_data:

@@ -1,0 +1,34 @@
+<div class="mapping-review-grid">
+  <section class="mapping-review-panel">
+    <h3>${t_mapping_reason}</h3>
+    <ul class="mapping-evidence-list">${reasons}</ul>
+  </section>
+  <section class="mapping-review-panel">
+    <h3>${t_mapping_source_visibility}</h3>
+    <ul class="mapping-evidence-list">
+      <li>${source_state}</li>
+      <li>${snapshot_state}</li>
+      <li>${detail_state}</li>
+    </ul>
+  </section>
+</div>
+<section class="mapping-review-section">
+  <h3>${t_mapping_observations}</h3>
+  <div class="mapping-review-grid mapping-observations">
+    <section class="mapping-review-panel mapping-observation">
+      <h4>Tandoor</h4>
+      <dl>
+        <div><dt>${t_mapping_last_t}</dt><dd>${last_t}</dd></div>
+        <div><dt>${t_mapping_current_t}</dt><dd>${current_t}</dd></div>
+      </dl>
+    </section>
+    <section class="mapping-review-panel mapping-observation">
+      <h4>Bring!</h4>
+      <dl>
+        <div><dt>${t_mapping_last_b}</dt><dd>${last_b}</dd></div>
+        <div><dt>${t_mapping_current_b}</dt><dd>${current_b}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <p class="mapping-review-note">${t_mapping_unknown}</p>
+</section>

@@ -1,0 +1,11 @@
+<section class="card dashboard-card"><div class="dashboard-header"><span class="status ${status_kind}"><span aria-hidden="true">●</span> ${status_title}</span><span class="pill">${t_connected}</span></div><h2>${t_connection_heading}</h2><p>${status_body}</p>
+<p>${deletion_status}</p><div class="list-pair"><span><small>Tandoor</small><strong>${source_name}</strong></span><span class="sync-arrow" aria-hidden="true">→</span><span><small>Bring!</small><strong>${target_name}</strong></span></div>
+${quarantine_notice}${reconciliation_info}${pending_sync}${guidance}${labels_form}<dl class="connection-details"><div><dt>${t_sync_scope}</dt><dd>${scope}</dd></div><div><dt>${last_sync_label}</dt><dd>${last_success}</dd></div><div><dt>${t_sync_interval}</dt><dd>${t_every_minute}</dd></div></dl>
+${source_review}${recovery}<div class="connection-actions" id="connection-management-actions">${source_edit}${disconnect_control}</div>${activity}
+<details class="dashboard-help"><summary>${t_dashboard_sync_details}</summary>
+<div class="sync-directions">
+  <p><strong>Tandoor <span class="sync-arrow">→</span> Bring!</strong><span>${direction_content}</span></p>
+  <p><strong>Tandoor <span class="sync-arrow">↔</span> Bring!</strong><span>${t_direction_status}</span></p>
+</div>
+<p class="field-note">${direction_limit}</p><p class="field-note">${t_mapping_duplicate_help}</p><p class="field-note">${t_source_edit_help}</p>${connection_detail}</details></section>
+

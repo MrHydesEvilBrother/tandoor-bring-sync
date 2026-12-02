@@ -1,0 +1,8 @@
+<section class="card">
+<h2>${t_renewal_review}</h2><p>${t_renewal_review_help}</p>
+<dl class="connection-details"><div><dt>Tandoor</dt><dd>${source_name}</dd></div><div><dt>Bring!</dt><dd>${target_name}</dd></div></dl>
+<form method="post" action="${actions}/renewal/confirm">
+<input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="revision" value="${revision}">
+<div class="actions"><button class="primary" name="confirm" value="yes" type="submit">${t_renewal_save}</button></div>
+</form>${cancel}
+</section>

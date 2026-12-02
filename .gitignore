@@ -1,0 +1,44 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local application data
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+data/
+state/
+
+# Logs
+*.log
+logs/
+
+# Editor and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local backups
+*.bak
+*.backup
+*.sqlite3-*
+*.sqlite-*
+*.db-wal
+*.db-shm
+work/
+output/

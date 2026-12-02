@@ -1,0 +1,5 @@
+<section class="card"><div class="card-heading"><h2>${t_disconnect_title}</h2><p>${t_disconnect_local_help}</p></div>
+<div class="list-pair"><span><small>Tandoor</small><strong>${source_name}</strong></span><span class="sync-arrow" aria-hidden="true">→</span><span><small>Bring!</small><strong>${target_name}</strong></span></div><p>${scope}</p><p class="field-note">${t_disconnect_expiry}</p>
+<form method="post" action="${actions}/profile/disconnect/confirm"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}">${retirement_ack}<label class="confirmation"><input type="checkbox" name="confirm" value="yes" required><span>${t_confirm_disconnect}</span></label><button class="danger" type="submit">${disconnect_label}</button></form>
+<form class="secondary-action" method="post" action="${actions}/profile/disconnect/cancel"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}"><button class="quiet" type="submit">${t_disconnect_keep}</button></form></section>
+

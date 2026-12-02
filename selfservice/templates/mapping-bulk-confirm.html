@@ -1,0 +1,30 @@
+<section class="card mapping-review">
+  <header class="mapping-review-header">
+    <div>
+      <h2>${t_bulk_archive}</h2>
+      <p class="lead">${count}</p>
+    </div>
+    <p class="mapping-state-label ${status_class}">${status}</p>
+  </header>
+  <ul class="mapping-batch-list">${items}</ul>
+  <section class="mapping-review-panel mapping-safety">
+    <h3>${t_mapping_safety}</h3>
+    <p>${t_bulk_archive_help}</p>
+    <p>${t_mapping_resolution_help}</p>
+    <p>${t_mapping_expiry}</p>
+  </section>
+  ${blocked}
+  <div class="mapping-review-actions">
+    <form method="post" action="${actions}/profile/mapping/bulk-confirm">
+      <input type="hidden" name="csrf" value="${csrf}">
+      <input type="hidden" name="revision" value="${revision}">
+      <fieldset>
+        <legend>${t_mapping_confirm_archive}</legend>
+        <label class="confirmation"><input type="checkbox" name="uncertainty" value="yes" required ${disabled}><span>${t_bulk_acknowledge}</span></label>
+        <label class="confirmation"><input type="checkbox" name="confirm" value="yes" required ${disabled}><span>${t_bulk_confirm}</span></label>
+      </fieldset>
+      <button class="primary" type="submit" ${disabled}>${t_bulk_submit}</button>
+    </form>
+    ${cancel}
+  </div>
+</section>
