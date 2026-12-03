@@ -27,10 +27,6 @@ on:
         description: Confirm the verified new package ID after checking its repository link and visibility.
         required: true
         type: string
-      create_alias:
-        description: Release only; create beta/latest if absent (existing aliases are maintained)
-        default: false
-        type: boolean
 permissions:
   contents: read
 concurrency:
@@ -154,7 +150,7 @@ jobs:
             }
             await verifyPackage(github, context.repo, plan);
       - name: Verify the public release offers the matching source assets
-        if: inputs.visibility == 'public'
+        if: fromJSON(needs.authorize.outputs.plan).visibility == 'public'
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           PLAN: ${{ needs.authorize.outputs.plan }}
@@ -188,7 +184,7 @@ jobs:
           from pathlib import Path
           from scripts.image_bundle import bundle
           p=json.loads(os.environ['PLAN'])
-          if p['channel']:
+          if p['tag'] == 'v' + p['version']:
               archive = Path('distribution/image.tar')
               receipt = json.loads(Path('distribution/container-distribution.json').read_text())
               with archive.open('rb') as stream:
@@ -204,8 +200,8 @@ jobs:
               bundle(sorted(Path('artifacts').glob('*/image.tar')), archive, p['sha'], p['version'], ['amd64','arm64'], p['epoch'])
           subprocess.run(['skopeo','login','--username',os.environ['GITHUB_ACTOR'],'--password-stdin','ghcr.io'],
               input=os.environ.pop('GHCR_TOKEN').encode(),check=True)
-          command=['python','scripts/publish_image.py',str(archive),'--revision',p['sha'],'--version',p['version'],'--tag',p['tag']]
-          if p['createAlias']: command.append('--create-alias')
+          command=['python','scripts/publish_image.py',str(archive),'--revision',p['sha'],'--version',p['version'],
+              '--tag',p['tag'],'--visibility',p['visibility']]
           subprocess.run(command,check=True)
           PY
       - name: Verify authorized package identity and visibility after publication

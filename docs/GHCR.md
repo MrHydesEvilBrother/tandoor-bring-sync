@@ -9,15 +9,15 @@ release and a published image are separate artifacts.
 
 | Tag | Meaning |
 | --- | --- |
-| `v0.2.0-beta.1` | First version planned for this repository. Use it once the image is available. |
-| `v<version>` | Immutable release tag. A repeat requires the same OCI digest. |
-| `beta` | Optional alias for the newest authorized, verified beta image. |
-| `latest` | Optional alias for the newest authorized, verified stable image. |
-| `dev-<full main SHA>` | Private-only test tag. Keep test tags out of a package intended for public visibility. |
+| `latest` | The newest explicitly approved and verified public image, including beta releases. |
+| `v<version>` | Immutable release tag, such as the published `v0.2.0-beta.1`. A repeat requires the same OCI digest. |
+| `dev-<full main SHA>` | Private testing only. Keep these tags out of any package intended for public visibility. |
 
-Set `IMAGE_TAG` in `.env`. Prefer a fixed available tag for controlled upgrades.
-Moving aliases do not trigger redeployments. Public images can be pulled
-anonymously. See [installation](INSTALL.md) and [backup and rollback](MAINTENANCE.md).
+Set `IMAGE_TAG` in `.env` or the Portainer stack variables. Use `latest` once
+it is available, or choose a fixed version for controlled upgrades and rollback.
+To update a running container, pull the image and redeploy after backing up
+the data volume. Public images can be pulled anonymously.
+[Installation](INSTALL.md) · [Backup and rollback](MAINTENANCE.md)
 
 ## Commission the package privately
 
@@ -78,9 +78,11 @@ specify the exact existing tag from a merged, reviewed Release Please PR and
 supply `publish-private-release` or `publish-public-release` as appropriate.
 Both repository and package must already have the explicitly approved visibility.
 A private test requires `publish-private-test` and produces an exact SHA tag.
-Publish immutable version tags from the tested bundle. Set `create_alias` only
-when creating an approved channel alias. Existing aliases advance only to the
-newest verified release in their channel.
+The protected publisher verifies the immutable version tag first. For a public
+release, it then creates or advances `latest` to that exact OCI digest if it is
+the newest version. Beta and stable releases share the same version ordering.
+A stable release sorts above betas with the same version number. Only a
+protected, explicitly approved public release run can update `latest`.
 
 The workflow does not change visibility. Before an independently approved public
 visibility change, enumerate all package versions, including untagged manifests,
@@ -88,6 +90,22 @@ and check that no historical or private test contents would become accessible.
 After the visibility change, verify anonymous manifest and image pulls with
 an empty registry credential store. GitHub does not allow a public package to
 return to private visibility.
+
+## Roll out the public `latest` tag
+
+1. Keep the published `v0.2.0-beta.1` in `.env.example` while `latest` is absent.
+2. After the publication workflow is reviewed and merged, run it on current
+   `main` with `mode=release`, `visibility=public`, `authorization=publish-public-release`,
+   the verified package ID, and the exact source SHA and Git tag of the approved
+   release. To initialize from beta.1, cross-check its SHA, public version digest
+   and matching release assets against the [beta.1 digest record](container-beta.1-digests.json).
+   The workflow reuses the audited bundle and keeps the existing version tag
+   intact. Alternatively, initialize `latest` during beta.2 publication after
+   its tested image and corresponding sources are ready. Complete the protected
+   environment approval in either case.
+3. From an unauthenticated registry client, verify that `latest` and the selected
+   version tag resolve to the same verified multi-platform digest. Test a fresh
+   public pull. Then change `.env.example` to `IMAGE_TAG=latest`.
 
 ## Distribution/license boundary
 

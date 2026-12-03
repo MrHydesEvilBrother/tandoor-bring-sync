@@ -5,13 +5,14 @@
 Verwende Englisch für Quellcode, Bezeichner, Kommentare, Logs, interne
 Ausnahmen, Tests, Commits und PRs. Pflege Dokumentation und Oberfläche auf
 Englisch und Deutsch. Die Paketversion steht in `selfservice/VERSION`.
-Speicheränderungen und Umbauten am Abgleich brauchen Migrations- und Prüfplan.
+Änderungen am Speicherformat oder an der Synchronisations-Engine brauchen einen Plan für Migration und Tests.
 
 ## Lokale Validierung
 
 Führe die Befehle in einem geprüften Checkout mit Python 3.12 aus. Die
-Tests verwenden künstliche Zugangsdaten und simulierte Dienste über lokale
-aiohttp-Server. Der Container-Healthcheck prüft Prozesserreichbarkeit.
+Tests verwenden synthetische Zugangsdaten und simulieren die Dienste mit
+lokalen aiohttp-Servern. Der Healthcheck prüft, ob der Prozess im Container
+erreichbar ist.
 
 ```sh
 python -m venv .venv
@@ -82,7 +83,7 @@ Laufzeit verwendet den normalen TLS-Vertrauensspeicher.
 ## Assistent und Darstellung
 
 `selfservice/setup.py` verwaltet verschlüsselte Entwürfe, Listenprüfung und
-schreibfreie Vorschau. `pages.py` liefert Daten. `views.py` verwendet
+Vorschau ohne Schreibzugriff auf die Listen. `pages.py` liefert Daten. `views.py` verwendet
 `string.Template` mit HTML-Maskierung. Markup gehört in `selfservice/templates/`,
 Stile und Skripte in `selfservice/assets/`. `${t_key}` nutzt zentrale
 Kataloge. `Markup` ist für projekteigene Fragmente reserviert. Formulare

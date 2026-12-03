@@ -118,10 +118,10 @@ module.exports = async ({github, context, inputs, gates}) => {
   if (manifest['.'] !== v || !(await read('Dockerfile')).includes(`org.opencontainers.image.version="${v}"`)) {
     throw new Error('Source version, release manifest and OCI version must agree');
   }
-  let tag, channel = '';
+  let tag;
   if (inputs.mode === 'private-test') {
     if (gates.privateTest !== 'true' || inputs.authorization !== 'publish-private-test' ||
-        inputs.release_tag || inputs.create_alias === true || inputs.create_alias === 'true') {
+        inputs.release_tag) {
       throw new Error('Private-test gate/authorization required; no release tags or aliases');
     }
     tag = `dev-${sha}`;
@@ -150,7 +150,6 @@ module.exports = async ({github, context, inputs, gates}) => {
           pr.labels.some(l => l.name === 'autorelease: tagged')) reviewed = true;
     }
     if (!reviewed) throw new Error('Release must come from a merged same-repository Release Please PR');
-    channel = v.includes('-beta.') ? 'beta' : 'latest';
   } else throw new Error('Unsupported publication mode');
   // A scoped token may omit the repository object. This job can authorize
   // building only. The protected writer must verify the full link before login.
@@ -159,8 +158,8 @@ module.exports = async ({github, context, inputs, gates}) => {
   const {data: commit} = await github.rest.repos.getCommit({...repo,ref:sha});
   const epoch = Math.floor(Date.parse(commit.commit.committer.date) / 1000);
   if (!Number.isSafeInteger(epoch) || epoch <= 0) throw new Error('Invalid source timestamp');
-  return {image:IMAGE,sha,version:v,tag,channel,epoch,repositoryId,packageId,visibility,environment:visibility === 'private' ? 'ghcr-private-publication' : 'ghcr-public-publication',
-    createAlias:inputs.create_alias === true || inputs.create_alias === 'true'};
+  return {image:IMAGE,sha,version:v,tag,epoch,repositoryId,packageId,visibility,
+    environment:visibility === 'private' ? 'ghcr-private-publication' : 'ghcr-public-publication'};
 };
 module.exports.verifyPackage = verifyPackage;
 module.exports.version = version;

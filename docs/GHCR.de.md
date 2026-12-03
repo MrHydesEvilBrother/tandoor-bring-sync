@@ -11,16 +11,16 @@ Release und veröffentlichtes Image sind getrennte Artefakte.
 
 | Tag | Bedeutung |
 | --- | --- |
-| `v0.2.0-beta.1` | Geplante erste Version dieses Repositorys. Sobald das Image verfügbar ist, kann dieser Tag verwendet werden. |
-| `v<version>` | Unveränderlicher Release-Tag. Eine Wiederholung erfordert denselben OCI-Digest. |
-| `beta` | Optionaler Alias für das neueste genehmigte und verifizierte Beta-Image. |
-| `latest` | Optionaler Alias für das neueste genehmigte und verifizierte stabile Image. |
-| `dev-<vollständiger main-SHA>` | Privater Test-Tag. Solche Tags gehören nicht in ein für die öffentliche Freigabe vorgesehenes Paket. |
+| `latest` | Verweist auf das neueste ausdrücklich freigegebene und geprüfte öffentliche Image, einschließlich Betas. |
+| `v<version>` | Unveränderlicher Versions-Tag, etwa das veröffentlichte `v0.2.0-beta.1`. Bei einer Wiederholung muss der OCI-Digest identisch sein. |
+| `dev-<vollständiger main-SHA>` | Nur für private Tests. Solche Tags gehören in kein Paket, das öffentlich werden soll. |
 
-Wähle `IMAGE_TAG` in `.env`. Für kontrollierte Updates empfiehlt sich ein fester,
-verfügbarer Tag. Bewegliche Aliasse lösen kein Redeployment aus. Öffentliche
-Images lassen sich anonym abrufen. Siehe [Installation](INSTALL.de.md) und
-[Sicherung und Rollback](MAINTENANCE.de.md).
+Setze `IMAGE_TAG` in `.env` oder in den Stack-Variablen von Portainer. Verwende
+`latest`, sobald der Tag verfügbar ist, oder lege dich für kontrollierte Updates
+und Rollbacks auf eine feste Version fest. Sichere vor einem Update das
+Datenvolume, lade das Image und stelle den Container erneut bereit. Öffentliche
+Images kannst du ohne Anmeldung laden.
+[Installation](INSTALL.de.md) · [Sicherung und Rollback](MAINTENANCE.de.md)
 
 ## Paket privat initialisieren
 
@@ -81,10 +81,13 @@ Paket-ID. Für ein Release gib den vorhandenen Tag aus der geprüften und
 gemergten Release-Please-PR und explizit `publish-private-release` oder
 `publish-public-release` an. Repository und Paket müssen die genehmigte
 Sichtbarkeit bereits besitzen. Ein privater Test verlangt
-`publish-private-test` und erzeugt einen exakten SHA-Tag. Verwende das
-geprüfte OCI-Bündel für unveränderliche Versionstags. Verwende `create_alias`
-nur für die genehmigte Neuanlage eines Alias. Bestehende Aliasse bewegen sich
-ausschließlich zum neuesten geprüften Release ihres Kanals.
+`publish-private-test` und erzeugt einen Tag mit dem vollständigen Commit-SHA.
+Der geschützte Publish-Job prüft zuerst den unveränderlichen Versions-Tag.
+Ist das öffentliche Image das neueste, setzt er `latest` auf denselben
+OCI-Digest. Betas und stabile Releases folgen derselben Versionsreihenfolge.
+Eine stabile Version steht über Betas mit derselben Versionsnummer. Nur ein
+geschützter, ausdrücklich freigegebener öffentlicher Release-Lauf darf
+`latest` aktualisieren.
 
 Der Workflow ändert keine Sichtbarkeit. Vor der separat genehmigten
 Sichtbarkeitsänderung alle Versionen einschließlich ungetaggter Manifeste prüfen.
@@ -92,6 +95,24 @@ Historische Versionen und private Testinhalte dürfen dabei nicht offenliegen.
 Danach anonyme Manifest- und Image-Pulls mit leerem Registry-Anmeldespeicher
 prüfen. Ein öffentliches GHCR-Paket lässt sich bei GitHub nicht wieder privat
 schalten.
+
+## Den öffentlichen Tag `latest` einführen
+
+1. Lass in `.env.example` den veröffentlichten Tag `v0.2.0-beta.1` stehen, bis
+   `latest` öffentlich verfügbar ist.
+2. Sobald der geprüfte Workflow in `main` übernommen wurde, starte ihn auf dem
+   aktuellen `main` mit `mode=release`, `visibility=public`,
+   `authorization=publish-public-release`, der verifizierten Paket-ID und dem
+   genauen Commit-SHA und Git-Tag des freigegebenen Releases. Für beta.1 gleiche
+   den SHA, den öffentlichen Image-Digest und die zugehörigen Release-Dateien
+   mit dem [Digest-Nachweis für beta.1](container-beta.1-digests.json) ab.
+   Der Workflow verwendet das bereits geprüfte OCI-Bündel und lässt den
+   Versions-Tag bestehen. Alternativ kannst du `latest` zusammen mit beta.2
+   einführen, sobald das geprüfte Image und die passenden Quellen bereitstehen.
+   In beiden Fällen ist die Freigabe im geschützten Environment erforderlich.
+3. Prüfe ohne Registry-Anmeldung, ob `latest` und der Versions-Tag auf denselben
+   geprüften Multi-Plattform-Digest zeigen. Teste einen öffentlichen Pull mit
+   leerem Image-Cache. Setze anschließend `IMAGE_TAG=latest` in `.env.example`.
 
 ## Verteilung und Lizenzgrenzen
 

@@ -2,13 +2,13 @@
 
 [English](COMPATIBILITY.md) · **Deutsch**
 
-Diese Referenz erfasst Betreiberberichte, implementierte Schnittstellen und
-automatisierte Tests ohne echte Dienste.
+Hier findest du Rückmeldungen aus dem Betrieb, die verwendeten Schnittstellen
+und den Umfang der automatisierten Tests mit simulierten Diensten.
 
 | Komponente | Version oder Referenz | Nachweis und Grenzen |
 | --- | --- | --- |
 | Tandoor Bring Sync | [Paketversion](../selfservice/VERSION) | Die [Benutzeranleitung](USER_GUIDE.de.md) beschreibt unterstützte Abläufe und Grenzen. |
-| Tandoor Recipes | Frühere Betreiber-Referenz **2.7.2** und [Praxistest mit **2.7.8**](#operator-validation) | Gemeldet sind Sitzungsprüfung, Einrichtung, Bring!-Anmeldung, Listenauswahl, erste Tandoor → Bring!-Ergänzungen und beidseitiges Erledigen/Wiederöffnen mit Testlisten. Die Installation wurde nicht unabhängig untersucht. |
+| Tandoor Recipes | Frühere Betreiber-Referenz **2.7.2** und [Praxistest mit **2.7.8**](#operator-validation) | Gemeldet sind Sitzungsprüfung, Einrichtung, Bring!-Anmeldung, Listenauswahl, erste Tandoor → Bring!-Ergänzungen und das Setzen und Entfernen von Haken in beiden Apps mit Testlisten. Die Installation wurde nicht unabhängig untersucht. |
 | Tandoor REST-API | Unversionierte `/api/`-Routen in 2.7.2 | Der [Router](https://github.com/TandoorRecipes/recipes/blob/2.7.2/cookbook/urls.py) registriert die Endpunkte unten. OpenAPI nutzt `TANDOOR_VERSION`. Die [Versionsdatei](https://github.com/TandoorRecipes/recipes/blob/2.7.2/cookbook/version_info.py) im Quellcode ist ein Build-Platzhalter. Ein eigener Live-API-Versionswert ist nicht bestätigt. |
 | Inoffizieller Bring!-Python-Client | **`bring-api==1.1.2`** | Festgelegt in den Abhängigkeiten und verifiziert über [Upstream-README](https://github.com/miaucl/bring-api/blob/1.1.2/README.md) und Wheel-Metadaten. |
 | Bring!-Dienst-API | Inoffiziell, ohne unabhängig bestätigte öffentliche stabile Version | Die Paketversion bezeichnet den Client. Anmeldung, Endpunkte und Historie können sich unabhängig ändern. |
@@ -33,7 +33,7 @@ zu den API-Einstellungen haben.
 
 ## Bring!-Funktionen und Herkunft
 
-Die Brücke nutzt Anmeldung, Listenauswahl, Momentaufnahmen und UUID-basierte
+Die Bridge nutzt Anmeldung, Listenauswahl, Momentaufnahmen und UUID-basierte
 `batch_update_list`-Aufrufe zum Hinzufügen, Erledigen und Entfernen. Laut
 [Upstream-Hinweisen](https://github.com/miaucl/bring-api/blob/1.1.2/README.md#credits)
 zweigte der Client nach dem 11. Februar 2024 zur neueren API ab. Die
@@ -117,7 +117,7 @@ seitenweise Listenabfrage und Einzelabfragen. `updated_after` schränkt die
 bereits nach Sichtbarkeit gefilterte Sammlung weiter ein. `bulk` schreibt per
 POST. Beide bieten weder Sammelabfragen für Einzeldetails noch Löschbelege oder
 Benachrichtigungen über Sichtbarkeitsänderungen.
-Die Brücke fragt weiterhin die vollständige Liste ab. Bei einem zugeordneten
+Die Bridge fragt weiterhin die vollständige Liste ab. Bei einem zugeordneten
 Eintrag, der in der vollständigen Liste fehlt, enden reguläre Detailabfragen
 24 Stunden nach der ersten Prüfung. Ältere gespeicherte Wiederholungsdaten
 verwenden den letzten erfassten HTTP 404 als Fristbeginn. Änderungen an
@@ -129,7 +129,7 @@ Detailabfragen unerkannt.
 Bei der automatischen Prüfung eines offenen Schreibvorgangs gilt dieselbe
 gespeicherte Frist, auch wenn noch keine Zuordnung besteht. Fehlt der Eintrag
 oder läuft die Frist ab, bleibt der Vorgang in Quarantäne. Wenn der Eintrag in
-der Listenabfrage wieder auftaucht, kann die Brücke dessen aktuellen Stand mit
+der Listenabfrage wieder auftaucht, kann die Bridge dessen aktuellen Stand mit
 dem protokollierten Ergebnis vergleichen. Manuell gestartete Wiederherstellungs-
 und Eigentumsprüfungen lesen bei Bedarf aktuelle Daten. Ein automatischer
 Entfernungskandidat darf die Detailabfrage erst nach aktuellen Prüfungen der
@@ -157,13 +157,13 @@ Der festgelegte Bring!-Client 1.1.2 sendet die vom Aufrufer übergebene UUID
 beim Hinzufügen und liefert die UUIDs der offenen und kürzlich gekauften
 Artikel. Ein Loopback-Test mit dem echten Client prüft Datenformat,
 Sprachumsetzung und Rücklesung. Bring! kann mit ADD eine vorhandene UUID
-aktualisieren. Die Brücke vergibt eine neue UUID, prüft beide sichtbaren
+aktualisieren. Die Bridge vergibt eine neue UUID, prüft beide sichtbaren
 Listenbereiche auf frühere UUIDs und Namenskollisionen und übernimmt die
 neue Zuordnung erst nach genauer Rücklesung. Die getrennte Behandlung
 verschiedener UUIDs und ausgeblendeter Käufe muss mit entbehrlichen Listen
 im Live-Dienst geprüft werden. [Dokumentation des Clients](https://github.com/miaucl/bring-api/blob/1.1.2/README.md#manipulating-lists-with-batch_update_list)
 
-Tandoor 2.7.x stellt Artikelwerte bereit. Die Brücke erhält weder den
+Tandoor 2.7.x stellt Artikelwerte bereit. Die Bridge erhält weder den
 Bearbeiter noch einen Ereignisverlauf. Eine Änderung, die erstmals mit
 dem Verschwinden des Bring!-Artikels sichtbar wird, liefert den Ausgangsstand.
 Abhaken und Öffnen zwischen Abfragen können unsichtbar bleiben. Die APIs bieten

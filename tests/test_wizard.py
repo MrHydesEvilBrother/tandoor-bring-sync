@@ -473,6 +473,8 @@ class WizardTests(unittest.IsolatedAsyncioTestCase):
         for language in ('en', 'de'):
             body = await self.get(language=language)
             self.assertEqual(body.count('class="social-guide"'), 3)
+            self.assertLess(body.index('id="bring-provider-heading"'), body.index('id="email-login"'))
+            self.assertIn(CATALOGS[language]['social_intro'], body)
             for provider in ('google', 'apple', 'facebook'):
                 self.assertIn(CATALOGS[language]['social_' + provider], body)
             self.assertIn('60 Minuten' if language == 'de' else '60 minutes', body)

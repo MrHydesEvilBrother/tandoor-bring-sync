@@ -106,6 +106,21 @@ const assert = require('assert/strict');
       await checkMobileHelp();
       const email = page.locator('#email');
       const password = page.locator('#password');
+      const loginHint = page.getByRole('complementary', { name: /Google, Apple/ });
+      for (const theme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: theme });
+        for (const width of [320, 390, 768, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          const hintBox = await loginHint.boundingBox();
+          const emailBox = await email.boundingBox();
+          const passwordBox = await password.boundingBox();
+          assert(hintBox && emailBox && passwordBox && hintBox.y + hintBox.height <= emailBox.y &&
+            hintBox.y + hintBox.height <= passwordBox.y, `Bring! hint must precede both fields in ${language}/${theme}`);
+          assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            `Bring! login overflows at ${width}px in ${language}/${theme}`);
+        }
+      }
+      await page.emulateMedia({ colorScheme: 'light' });
       await email.fill('draft@example.invalid');
       await password.fill('typed-bring-password');
       const revision = await page.locator('input[name="revision"]').first().inputValue();
@@ -119,6 +134,7 @@ const assert = require('assert/strict');
         await guide.locator('summary').focus();
         await page.keyboard.press('Enter');
         assert.notEqual(await guide.getAttribute('open'), null, 'Keyboard did not open provider guide');
+        assert.equal(await loginHint.locator('details[open]').count(), 1);
         assert((await guide.innerText()).includes(language === 'de' ? 'Bring!-Passwort' : 'Bring! password'));
         const support = guide.getByRole('link', { name: language === 'de' ? 'Offizielle Bring!-Hilfe' : 'Official Bring! help' });
         assert((await support.getAttribute('href')).startsWith('https://www.getbring.com/'));
@@ -345,8 +361,8 @@ const assert = require('assert/strict');
       ]) {
         assert.equal((await context.request.post(origin + '/__mapping_fixture?scenario=' + scenario)).status(),200);
         await page.goto(home);
-        const labels = language === 'de' ? {success:'Abgleich erfolgreich', conflict:'Deine Prüfung ist nötig',
-          partial:'Teilweise synchronisiert — Artikel in Quarantäne', failed:'Fehler beim Abgleich', waiting:'Erster Abgleich steht aus'} :
+        const labels = language === 'de' ? {success:'Abgleich erfolgreich', conflict:'Bitte prüfe die betroffenen Artikel',
+          partial:'Teilweise synchronisiert · Artikel in Quarantäne', failed:'Fehler beim Abgleich', waiting:'Erster Abgleich steht aus'} :
           {success:'Synchronization successful', conflict:'Your attention is needed', partial:'Partially synchronized — items quarantined', failed:'Synchronization paused by an error', waiting:'Waiting for first sync'};
         assert((await page.locator('.dashboard-header .status').innerText()).includes(labels[state]), scenario);
         if (scenario === 'uncertain') assert((await page.locator('body').innerText()).includes(
@@ -471,7 +487,7 @@ const assert = require('assert/strict');
           assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Recovery actions overflow');
         }
         await controls.locator('form[action$="/resolve"] button').click();await page.waitForLoadState('networkidle');
-        assert((await page.locator('body').innerText()).includes(language==='en'?'Last known Tandoor state':'Zuletzt bekannter Tandoor-Zustand'));
+        assert((await page.locator('body').innerText()).includes(language==='en'?'Last known Tandoor state':'Letzter bekannter Stand in Tandoor'));
         const radio=page.locator('input[name="choice"][value="'+choice+'"]');
         assert(!(await radio.isChecked()));await radio.focus();await page.keyboard.press('Space');
         await page.locator('form[action$="/choose"] button').click();await page.waitForLoadState('networkidle');

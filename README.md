@@ -27,6 +27,19 @@ image are published separately.
 
 Corresponding container sources and licensing information are available under [Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases).
 
+## Screenshots
+
+Screenshots from the bridge with synthetic test data.
+
+<img src="docs/screenshots/connection-status-en.png" alt="Connection overview with source lists, destination, and successful sync status" width="720">
+
+<details>
+<summary>Setup wizard and Bring! sign-in help</summary>
+
+<img src="docs/screenshots/setup-wizard-en.png" alt="Bring! setup step with expandable Google, Apple, and Facebook guides above the credential fields" width="720">
+
+</details>
+
 ## Documentation
 
 - [Use the bridge](docs/USER_GUIDE.md)
@@ -42,3 +55,9 @@ and [compatibility and verification boundaries](docs/COMPATIBILITY.md).
 
 This is an unofficial integration independent of Tandoor Recipes and Bring! Labs AG.
 It uses an unofficial Bring! API that can change. [Changelog](CHANGELOG.md)
+
+## Acknowledgments
+
+Thanks to the developers and contributors of [Tandoor Recipes](https://github.com/TandoorRecipes/recipes)
+and [bring-api](https://github.com/miaucl/bring-api) for making this integration
+possible. [Detailed third-party notices](THIRD_PARTY_NOTICES.md)

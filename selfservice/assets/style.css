@@ -461,14 +461,21 @@ input[type=checkbox],input[type=radio] {
 }
 
 .social {
-  margin-top:28px;
-  padding-top:24px;
-  border-top:1px solid var(--line)
+  margin:20px 0;
+  padding:clamp(12px, 3vw, 18px);
+  border:1px solid var(--line);
+  border-inline-start:3px solid var(--accent);
+  border-radius:12px;
+  background:var(--soft)
+}
+
+.social h3 {
+  margin:0
 }
 
 .social>p {
-  font-size:13px;
-  color:var(--muted)
+  margin:6px 0;
+  font-size:14px
 }
 
 details>summary {
@@ -490,18 +497,18 @@ details>p {
 }
 
 .social-guide {
-  margin-top:12px;
+  margin-top:8px;
   border:1px solid var(--line);
-  border-radius:12px;
-  background:var(--bg)
+  border-radius:10px;
+  background:var(--surface)
 }
 
 .social-guide > summary {
   display:flex;
   align-items:center;
   gap:12px;
-  padding:16px;
-  min-height:76px;
+  padding:8px 12px;
+  min-height:44px;
   list-style:none
 }
 

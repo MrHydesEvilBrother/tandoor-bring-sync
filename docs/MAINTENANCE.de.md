@@ -12,8 +12,8 @@ und das gestoppte Daten-Volume für einen Rollback auf. Hänge für das aktuelle
 ein. Der Start mit einem früheren Speicherformat wird abgelehnt. Die vorhandenen
 Artikel bleiben in beiden Einkaufsdiensten. Verwende beim erneuten Verbinden
 der Testartikel leere oder entbehrliche Bring!-Listen, da die neue Installation
-keine Zuordnungen zu Artikeln der alten Brücke kennt. Betreibe pro Listenauswahl
-nur eine Brücke.
+keine Zuordnungen zu Artikeln der alten Bridge kennt. Betreibe pro Listenauswahl
+nur eine Bridge.
 
 Bei kompatiblen Updates innerhalb desselben Speicherformats behältst du das bestehende Volume nach der Sicherung bei. Prüfe die Hinweise des jeweiligen Releases.
 
@@ -32,7 +32,7 @@ Ein beweglicher Tag aktualisiert laufende Container erst nach deinem Eingriff.
 
 1. Notiere Tag und Digest des aktuellen Images oder sichere das alte lokale
    Image. Bewahre die Compose- oder Stack-Einstellungen auf und notiere das
-   tatsächlich eingehängte Volume. Stoppe die Brücke und erstelle die unten
+   tatsächlich eingehängte Volume. Stoppe die Bridge und erstelle die unten
    beschriebene Sicherung.
 2. Verwende beim Wechsel von Format 5 auf 6 die [Offline-Übernahme](INSTALL.de.md#bestehendes-volume-der-speicherversion-5-übernehmen) für Image-Wechsel und Start. Ändere bei einem kompatiblen Update `IMAGE_TAG` in `.env` oder in den Variablen des bestehenden Portainer-
    Stacks. Rufe auch einen beweglichen Tag ausdrücklich neu ab. Führe bei Compose
@@ -86,7 +86,7 @@ vollständig verworfen.
 
 ## Sicherung und Rollback
 
-Stoppe die Brücke (`docker compose stop` oder den Dienst in Portainer) und
+Stoppe die Bridge (`docker compose stop` oder den Dienst in Portainer) und
 sichere das **gesamte** unter `/data` eingehängte Volume. Dazu gehören der
 ursprüngliche Schlüssel `vault.key`, die verschlüsselten SQLite-Daten und
 vorhandene WAL/SHM-Dateien. Erhalte Besitzer und Dateirechte. Bewahre die Sicherung
@@ -117,7 +117,7 @@ diese Zugänge unwirksam werden müssen.
 
 1. Notiere die Stack-Einstellungen und das Image. Führe auf dem Docker-Host
    `docker ps` aus oder kopiere in Portainer den Containernamen. Stoppe die
-   Brücke. Die folgenden Befehle lesen den tatsächlichen Volumenamen aus dem
+   Bridge. Die folgenden Befehle lesen den tatsächlichen Volumenamen aus dem
    **gestoppten** Container. Ersetze `replace-with-container-name`.
 
    ```sh
@@ -163,7 +163,7 @@ docker image tag "$bridge_image_id" tandoor-bring-sync:rollback-backup &&
 
 ### Sicherung in ein separates Volume einspielen
 
-1. Lass die Brücke gestoppt. Wähle einen **neuen**, noch freien Volumenamen.
+1. Lass die Bridge gestoppt. Wähle einen **neuen**, noch freien Volumenamen.
    Setze `backup` auf den Pfad der passenden, geprüften Sicherung. Führe den
    Befehl in einer Shell auf dem Docker-Host aus.
 

@@ -27,7 +27,7 @@ Edit `.env` before starting:
 | --- | --- |
 | `TANDOOR_URL` | Public Tandoor HTTPS origin, e.g. `https://tandoor.example.invalid` (no path or trailing slash). |
 | `TANDOOR_INSTANCE_ID` | Random UUIDv4 assigned once to the verified Tandoor installation. |
-| `IMAGE_TAG` | Exact available GHCR tag. |
+| `IMAGE_TAG` | Required. Choose an available GHCR tag, such as `v0.2.0-beta.1` or `latest` once published. |
 | `PUBLIC_PATH` | Default: `/bring-sync`. |
 | `TANDOOR_SESSION_COOKIE` | Default: `sessionid`; match Tandoor. |
 | `BRIDGE_PORT` | Generic Compose only; default: `8080` on host loopback. |
@@ -37,6 +37,23 @@ Edit `.env` before starting:
 | `TRAEFIK_ROUTER_PRIORITY` | Traefik only; adjust if the Tandoor catch-all route takes precedence. |
 
 For a custom path, adjust the proxy route and prefix stripping as well. See [proxy configuration](REVERSE_PROXY.md).
+
+### Check the host port
+
+With `docker-compose.yml` and a proxy running on the Docker host, check the
+port on that host before deployment. For example, on Linux:
+
+```sh
+sudo ss -ltn 'sport = :8080'
+docker ps --filter publish=8080
+```
+
+If either command lists a listener or a published port, choose another port
+and check it the same way. For example, set `BRIDGE_PORT=8088` in `.env` (or
+the Portainer stack variables) and point the host proxy at `127.0.0.1:8088`.
+Keep the loopback binding. The bridge still listens on port 8080 inside the
+container. Traefik and proxies on a shared Docker network use that internal
+port directly.
 
 ### Find the existing Traefik network
 
@@ -161,6 +178,9 @@ docker compose config --quiet &&
 
 When the proxy route is ready and the container is healthy, sign in to Tandoor and open `/bring-sync/` on the same HTTPS site. Follow the [user guide](USER_GUIDE.md) and start with test lists. Enter Tandoor API tokens and Bring! credentials only in the authenticated wizard.
 
-Keep the Compose project or Portainer stack name and `bridge_data` volume for updates. Stop the bridge and back up the entire volume before pulling a new tag.
+Keep the Compose project or Portainer stack name and `bridge_data` volume for updates. Stop the bridge and back up the entire volume before updating. A fixed tag pins
+the version for controlled updates and rollback. `latest` follows the newest
+approved public release, including betas. Pull the selected image and redeploy
+the container to apply an update with either kind of tag.
 
 [Updates and rollback](MAINTENANCE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Optional source builds](DEVELOPMENT.md#optional-source-builds)

@@ -2,8 +2,8 @@
 
 [English](OWNERSHIP.md) · **Deutsch**
 
-Technische Referenz zum sequenziellen Worker. Vor jedem entfernten Schreiben
-prüft er Eigentum und speichert den exakten Versuch. Änderungen an Verbindungen
+Technische Referenz zum sequenziellen Worker. Bevor der Worker in Tandoor oder Bring! eine Änderung schreibt, prüft er die
+Zuständigkeit und protokolliert den genauen Versuch. Änderungen an Verbindungen
 erhalten die geschützten Daten in derselben Vault-Transaktion. Die alten
 C1/C2a-Informationen dienen als Nachweise. Phase B2 reserviert bei geprüfter
 Aktivierung aktuelle Artikel atomar. Das verschlüsselte `independent_active`
@@ -228,7 +228,7 @@ einen neuen Nachfolger, reserviert zulässige Identitäten und pausiert den
 Vorgänger dauerhaft. Verschlüsselte Metadaten verknüpfen beide. Archivierte
 Quell-IDs bleiben ausgeschlossen. Alte Ziele bleiben auch bei leeren Quellen
 reserviert. Beim Kontowechsel derselben Liste erlaubt nur die Nachfolgerkette
-eine gemeinsame Reservierung. Der Wechsel schreibt keine entfernten Artikel.
+eine gemeinsame Reservierung. Beim Wechsel ändert die Bridge keine Artikel in Tandoor oder Bring!.
 
 `retained.handoff` enthält genau `to` und `completed_intent`. Letzteres ist
 null oder der gesamte abgeschlossene Originaleintrag samt geprüfter

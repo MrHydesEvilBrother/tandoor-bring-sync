@@ -2,9 +2,10 @@
 
 [English](AUTHENTICATION_RESEARCH.md) · **Deutsch**
 
-Technische Referenz für die [Einrichtung](USER_GUIDE.de.md). Die Links belegen
-Upstream-Schnittstellen und Anleitungen. Tatsächliche Kontotests stehen in der
-[Kompatibilitätsreferenz](COMPATIBILITY.de.md).
+Die [Benutzeranleitung](USER_GUIDE.de.md) führt durch die Einrichtung.
+Hier findest du die zugehörigen Schnittstellen und Anleitungen der Anbieter.
+Ergebnisse von Tests mit echten Konten stehen in der
+[Kompatibilitätsübersicht](COMPATIBILITY.de.md).
 
 ## Tandoor-API-Einstellungen
 
@@ -34,9 +35,9 @@ beschreibt Ändern und Wiederherstellen des Passworts und dieselbe Konto-E-Mail
 über Anmeldewege hinweg. Der [Apple-Watch-Artikel](https://www.getbring.com/blog-posts/bring-shopping-list-for-apple-watch)
 beschreibt E-Mail-Zugriff nach Passwort-Einrichtung für Google und Facebook.
 
-Für diese Brücke wurde keine unterstützte öffentliche delegierte Anmeldung
+Für diese Bridge wurde keine unterstützte öffentliche delegierte Anmeldung
 über Google, Apple oder Facebook bestätigt. Bring!s eigene Anmeldung erteilt
-einem beliebigen OAuth-Client keinen API-Zugriff. Die Brücke nutzt daher kein
+einem beliebigen OAuth-Client keinen API-Zugriff. Die Bridge nutzt daher kein
 OAuth, keine Anbieteranmeldung, keine abgefangenen Zugangsdaten oder Cookies
 und keine Browserautomation gegen Bring! oder die Anbieter. Browsertests
 verwenden nur die lokale Testanwendung mit simulierten Diensten.
@@ -45,7 +46,7 @@ Drei Hilfekarten führen zur Mobil-App, genauen Bring!-Profil-E-Mail und
 Passwort-Einrichtung oder -Wiederherstellung. Die Apple-Hilfe nennt
 Relay-Adressen und Weiterleitung. Einstellungen können je nach App-Version
 abweichen. Die Oberfläche nennt alternative Wege und offiziellen Support.
-Die gewohnte Anmeldung in Bring! bleibt nutzbar. Gib in der Brücke nur
+Die gewohnte Anmeldung in Bring! bleibt nutzbar. Gib in der Bridge nur
 das separate Bring!-Passwort ein. Die inoffizielle API unterliegt Änderungen
 und den geltenden Nutzungsbedingungen.
 

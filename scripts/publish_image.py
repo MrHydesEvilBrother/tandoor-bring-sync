@@ -21,7 +21,8 @@ def version_key(version):
     match = VERSION.fullmatch(version)
     if match is None:
         raise ValueError('Unsupported release version')
-    return tuple(int(v) for v in match.groups()[:3]) + ((int(match[4]),) if match[4] is not None else ())
+    major, minor, patch, beta = match.groups()
+    return int(major), int(minor), int(patch), beta is None, int(beta or 0)
 
 
 class Registry:
@@ -56,14 +57,14 @@ class Registry:
         self.command('copy', '--all', '--preserve-digests', source, 'docker://' + destination)
 
 
-def publish(archive, revision, version, tag, *, create_alias=False, registry=None, image=IMAGE):
+def publish(archive, revision, version, tag, *, visibility, registry=None, image=IMAGE):
     registry = registry or Registry()
     version_key(version)
     if tag not in ('dev-' + revision, 'v' + version):
         raise ValueError('Only exact dev-SHA or reviewed version tags are permitted')
-    release = tag == 'v' + version
-    if create_alias and not release:
-        raise ValueError('Private development images cannot create moving aliases')
+    public = visibility == 'public'
+    if visibility not in ('private', 'public') or (public and tag != 'v' + version):
+        raise ValueError('Public publication requires an exact release version tag')
     inspect([archive], revision, version, ['amd64', 'arm64'])
     with tarfile.open(archive) as stream:
         roots = json.load(stream.extractfile('index.json'))['manifests']
@@ -74,23 +75,22 @@ def publish(archive, revision, version, tag, *, create_alias=False, registry=Non
     existing = registry.raw(target)
     if existing is not None and digest(existing) != candidate:
         raise ValueError('Immutable tag already exists with different content; never overwritten')
-    channel = ('beta' if '-beta.' in version else 'latest') if release else None
-    alias_before, update_alias = None, False
-    if channel:
-        alias_before = registry.raw(image + ':' + channel)
-        if alias_before is not None or create_alias:
-            versions = [t[1:] for t in registry.tags(image) if t.startswith('v') and VERSION.fullmatch(t[1:]) and
-                        ('-beta.' in t) == ('-beta.' in version)]
-            newest = max(versions + [version], key=version_key)
-            if alias_before is not None:
-                current = registry.version(image + ':' + channel)
-                if ('-beta.' in current) != ('-beta.' in version) or registry.raw(image + ':v' + current) != alias_before:
-                    raise ValueError('Alias is not an exact published version in its channel')
-                if newest != version and current != newest:
-                    raise ValueError('Alias is stale; resume publication of the newest authorized version')
-            elif newest != version:
-                raise ValueError('Cannot create an alias for an older release')
-            update_alias = newest == version
+    alias = image + ':latest'
+    alias_before, update_latest = None, False
+    if public:
+        alias_before = registry.raw(alias)
+        versions = [t[1:] for t in registry.tags(image) if t.startswith('v') and VERSION.fullmatch(t[1:])]
+        versions.append(version)
+        current = None
+        if alias_before is not None:
+            current = registry.version(alias)
+            if registry.raw(image + ':v' + current) != alias_before:
+                raise ValueError('Latest is not an exact published version')
+            versions.append(current)
+        newest = max(versions, key=version_key)
+        if newest != version and current != newest:
+            raise ValueError('Publish the newest authorized public version to initialize or advance latest')
+        update_latest = newest == version
     # Repeat the immutable-tag read directly before the only possible write.
     if registry.raw(target) != existing:
         raise ValueError('Registry tag changed during preparation')
@@ -101,8 +101,7 @@ def publish(archive, revision, version, tag, *, create_alias=False, registry=Non
     published = registry.raw(target)
     if published is None or digest(published) != candidate:
         raise RuntimeError('Version publication could not be verified; inspect the registry before retrying')
-    if update_alias:
-        alias = image + ':' + channel
+    if update_latest:
         if registry.raw(alias) != alias_before:
             raise ValueError('Alias changed concurrently; no overwrite authorized')
         if alias_before is None or digest(alias_before) != candidate:
@@ -119,6 +118,6 @@ if __name__ == '__main__':
     parser.add_argument('--revision', required=True)
     parser.add_argument('--version', required=True)
     parser.add_argument('--tag', required=True)
-    parser.add_argument('--create-alias', action='store_true')
+    parser.add_argument('--visibility', required=True, choices=('private', 'public'))
     args = parser.parse_args()
-    print(publish(args.archive, args.revision, args.version, args.tag, create_alias=args.create_alias))
+    print(publish(args.archive, args.revision, args.version, args.tag, visibility=args.visibility))

@@ -21,8 +21,8 @@ async function checkMappingLayouts(page, seed, languageChoice, submit) {
        unknown:'actual remote state unknown', itemId:'Tandoor ID:', proposed:'Proposed states after this action'},
   de: {observations:'Artikelbeobachtungen', safety:'Sicherheitshinweise', paused:'Synchronisation pausiert',
        blocked:'Aktion gesperrt', archive:'Archiviert', reason:'Aktueller Prüfgrund',
-       visibility:'Quellenzugehörigkeit und Sichtbarkeit', last:'Zuletzt bekannter', current:'Aktuelle',
-       unknown:'Zustand im entfernten Dienst unbekannt', itemId:'Tandoor-ID:', proposed:'Vorgeschlagene Zustände nach dieser Aktion'}
+       visibility:'Quellenzugehörigkeit und Sichtbarkeit', last:'Letzter bekannter', current:'Aktuell in',
+       unknown:'Status im jeweiligen Dienst ist unbekannt', itemId:'Tandoor-ID:', proposed:'Vorgeschlagene Zustände nach dieser Aktion'}
  };
  async function layout(view, language, pairs = page.locator('.mapping-review-grid')) {
   for (const theme of ['light','dark']) {
@@ -346,7 +346,7 @@ async function checkMappingLayouts(page, seed, languageChoice, submit) {
    assert.equal(await cancel.count(),1);assert(await cancel.locator('button').isVisible());
    assert.equal(await back.innerText(),language==='de'?'Zurück zu meinen Verbindungen':'Back to my connections');
    const help=nav.locator('#wizard-navigation-help');assert(await help.isVisible());
-   assert((await help.innerText()).includes(language==='de'?'Abbrechen verwirft':'Cancel discards'));
+   assert((await help.innerText()).includes(language==='de'?'Beim Abbrechen wird er verworfen':'Cancel discards'));
    for(const scheme of ['light','dark'])for(const width of [320,390,768,1440]) {
     await page.emulateMedia({colorScheme:scheme});await page.setViewportSize({width,height:1000});
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Wizard navigation overflow');
