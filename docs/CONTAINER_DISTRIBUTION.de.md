@@ -56,7 +56,7 @@ Benötigt werden Git, GitHub CLI, Python ab 3.11 und `curl.exe`. In PowerShell
 $Repo = 'MrHydesEvilBrother/tandoor-bring-sync'
 $Sha = 'f6445d7c0d4d5ab930f7426f0680c2a86571118d'
 gh auth setup-git
-gh repo clone $Repo tbs -- --branch docs/beta1-container-distribution
+gh repo clone $Repo tbs -- --branch docs/beta1-container-distribution --config core.autocrlf=false
 Set-Location tbs
 gh run download 46919101598 --repo $Repo --name image-amd64 --name image-arm64 --dir inputs
 git archive --format=tar --output=inputs/application.tar $Sha

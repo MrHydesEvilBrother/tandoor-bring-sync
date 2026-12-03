@@ -47,7 +47,7 @@ def fields(raw):
 
 def write_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
 
 
 def safe_relative(name):
@@ -212,7 +212,8 @@ class Downloads:
         try:
             subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location',
                             '--proto', '=https', '--proto-redir', '=https',
-                            '--retry', '3', '--max-time', '300', '--output', temp, url], check=True)
+                            '--http1.1', '--retry', '4', '--retry-all-errors',
+                            '--max-time', '300', '--output', temp, url], check=True)
             if expected and checksum(temp, algorithm) != expected:
                 raise ValueError(f'Source checksum mismatch: {url}')
             temp.replace(dest)
@@ -238,7 +239,7 @@ def stage_file(root, dest, source):
                 raise ValueError(f'Conflicting source file: {dest}')
         except OSError:
             shutil.copyfile(source, dest)
-    return str(dest.relative_to(root))
+    return dest.relative_to(root).as_posix()
 
 
 def source_notices(source, prefix, root):
@@ -366,7 +367,7 @@ def parallel(executor, fn, values, downloads, stage):
 
 
 def make_assets(stage, out, stem):
-    paths = sorted(path for path in stage.rglob('*') if path.is_file())
+    paths = sorted((path for path in stage.rglob('*') if path.is_file()), key=Path.as_posix)
     parts = [[]]
     size = 0
     for path in paths:
@@ -383,7 +384,7 @@ def make_assets(stage, out, stem):
         output = out / f'{stem}-{i:02d}-of-{len(parts):02d}.tar'
         with tarfile.open(output, 'w', format=tarfile.PAX_FORMAT, dereference=True) as archive:
             for path in part:
-                info = tarfile.TarInfo(str(path.relative_to(stage)))
+                info = tarfile.TarInfo(path.relative_to(stage).as_posix())
                 info.size = path.stat().st_size
                 info.mode = 0o644
                 with path.open('rb') as stream:
@@ -392,7 +393,7 @@ def make_assets(stage, out, stem):
             raise ValueError(f'Generated asset exceeds configured cap: {output.name}')
         sums.append(f'{checksum(output)}  {output.name}')
         print(f'{output.name} {output.stat().st_size} bytes', flush=True)
-    (out / f'{stem}.SHA256SUMS').write_text('\n'.join(sums) + '\n')
+    (out / f'{stem}.SHA256SUMS').write_text('\n'.join(sums) + '\n', encoding='utf-8', newline='\n')
 
 
 def observe(args, reference, stage):
@@ -496,9 +497,9 @@ def assemble(args, stage, reference=None):
             'debian': deb, 'python': python_sources, 'native': native, 'rust': rust,
         },
     })
-    local_sums = [f'{checksum(path)}  {path.relative_to(stage)}'
-                  for path in sorted(stage.rglob('*')) if path.is_file()]
-    (stage / 'SHA256SUMS').write_text('\n'.join(local_sums) + '\n')
+    local_sums = [f'{checksum(path)}  {path.relative_to(stage).as_posix()}'
+                  for path in sorted(stage.rglob('*'), key=Path.as_posix) if path.is_file()]
+    (stage / 'SHA256SUMS').write_text('\n'.join(local_sums) + '\n', encoding='utf-8', newline='\n')
     make_assets(stage, args.output, f'tandoor-bring-sync-{reference["version"]}-container-sources')
 
 
