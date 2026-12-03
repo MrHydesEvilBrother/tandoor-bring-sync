@@ -70,6 +70,7 @@ jobs:
             core.info(JSON.stringify(plan));
   build:
     needs: authorize
+    if: inputs.mode == 'private-test' || fromJSON(needs.authorize.outputs.plan).version != '0.2.0-beta.1'
     uses: ./.github/workflows/image-build.yaml
     permissions:
       contents: read
@@ -77,8 +78,26 @@ jobs:
       source_sha: ${{ fromJSON(needs.authorize.outputs.plan).sha }}
       policy_sha: ${{ github.sha }}
       upload_image_artifact: true
-  publish:
+  distribution:
     needs: [authorize, build]
+    if: >-
+      ${{ !cancelled() && inputs.mode == 'release' && needs.authorize.result == 'success' &&
+      (needs.build.result == 'success' ||
+       (needs.build.result == 'skipped' && fromJSON(needs.authorize.outputs.plan).version == '0.2.0-beta.1')) }}
+    uses: ./.github/workflows/container-distribution.yaml
+    permissions:
+      contents: read
+      actions: read
+    with:
+      revision: ${{ fromJSON(needs.authorize.outputs.plan).sha }}
+      version: ${{ fromJSON(needs.authorize.outputs.plan).version }}
+      exact_beta1: ${{ fromJSON(needs.authorize.outputs.plan).version == '0.2.0-beta.1' }}
+  publish:
+    needs: [authorize, build, distribution]
+    if: >-
+      ${{ !cancelled() && needs.authorize.result == 'success' &&
+      ((inputs.mode == 'release' && needs.distribution.result == 'success') ||
+       (inputs.mode == 'private-test' && needs.build.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ fromJSON(needs.authorize.outputs.plan).environment }}
@@ -93,9 +112,15 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.mode == 'private-test'
         with:
           pattern: image-*
           path: artifacts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.mode == 'release'
+        with:
+          name: release-oci
+          path: distribution
       - name: Revalidate authorization after build and environment approval
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
@@ -128,6 +153,28 @@ jobs:
               throw new Error('Protected environment has not approved the target repository and package IDs');
             }
             await verifyPackage(github, context.repo, plan);
+      - name: Verify the public release offers the matching source assets
+        if: inputs.visibility == 'public'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          PLAN: ${{ needs.authorize.outputs.plan }}
+        with:
+          script: |
+            const fs = require('node:fs');
+            const plan = JSON.parse(process.env.PLAN);
+            const receipt = JSON.parse(fs.readFileSync('distribution/container-distribution.json'));
+            if (receipt.tag !== plan.tag || receipt.revision !== plan.sha || receipt.source_assets.length === 0) {
+              throw new Error('Invalid corresponding-source receipt');
+            }
+            const {data: release} = await github.rest.repos.getReleaseByTag({...context.repo, tag:plan.tag});
+            const assets = await github.paginate(github.rest.repos.listReleaseAssets,
+              {...context.repo, release_id:release.id, per_page:100});
+            for (const expected of receipt.source_assets) {
+              if (!assets.some(a => a.name === expected.name && a.state === 'uploaded' &&
+                                  a.size === expected.size && a.digest === expected.sha256)) {
+                throw new Error(`Upload the matching release asset before approval: ${expected.name}`);
+              }
+            }
       - name: Install registry transport
         run: sudo apt-get update && sudo apt-get install -y skopeo
       - name: Verify tested artifacts and publish once
@@ -137,14 +184,27 @@ jobs:
           REGISTRY_AUTH_FILE: ${{ runner.temp }}/ghcr-auth.json
         run: |
           python - <<'PY'
-          import json, os, subprocess
+          import hashlib, json, os, subprocess, tarfile
           from pathlib import Path
           from scripts.image_bundle import bundle
           p=json.loads(os.environ['PLAN'])
-          bundle(sorted(Path('artifacts').glob('*/image.tar')), 'tested.tar', p['sha'], p['version'], ['amd64','arm64'], p['epoch'])
+          if p['channel']:
+              archive = Path('distribution/image.tar')
+              receipt = json.loads(Path('distribution/container-distribution.json').read_text())
+              with archive.open('rb') as stream:
+                  checksum = hashlib.file_digest(stream, 'sha256').hexdigest()
+              with tarfile.open(archive) as stream:
+                  manifest = json.load(stream.extractfile('index.json'))['manifests'][0]['digest']
+              if (receipt['revision'], receipt['tag'], receipt['final']['archive_sha256'], receipt['final']['index']) != (
+                  p['sha'], p['tag'], checksum, manifest
+              ):
+                  raise ValueError('Distribution artifact differs from the verified receipt')
+          else:
+              archive = Path('tested.tar')
+              bundle(sorted(Path('artifacts').glob('*/image.tar')), archive, p['sha'], p['version'], ['amd64','arm64'], p['epoch'])
           subprocess.run(['skopeo','login','--username',os.environ['GITHUB_ACTOR'],'--password-stdin','ghcr.io'],
               input=os.environ.pop('GHCR_TOKEN').encode(),check=True)
-          command=['python','scripts/publish_image.py','tested.tar','--revision',p['sha'],'--version',p['version'],'--tag',p['tag']]
+          command=['python','scripts/publish_image.py',str(archive),'--revision',p['sha'],'--version',p['version'],'--tag',p['tag']]
           if p['createAlias']: command.append('--create-alias')
           subprocess.run(command,check=True)
           PY

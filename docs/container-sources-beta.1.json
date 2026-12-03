@@ -1,0 +1,280 @@
+{
+  "bootstrap_wheels": [
+    "pip-25.0.1-py3-none-any.whl"
+  ],
+  "extra_python": [
+    [
+      "CacheControl",
+      "0.14.1"
+    ],
+    [
+      "certifi",
+      "2024.8.30"
+    ],
+    [
+      "distlib",
+      "0.3.9"
+    ],
+    [
+      "distro",
+      "1.9.0"
+    ],
+    [
+      "idna",
+      "3.10"
+    ],
+    [
+      "msgpack",
+      "1.1.0"
+    ],
+    [
+      "packaging",
+      "24.2"
+    ],
+    [
+      "platformdirs",
+      "4.3.6"
+    ],
+    [
+      "pygments",
+      "2.18.0"
+    ],
+    [
+      "pyproject-hooks",
+      "1.2.0"
+    ],
+    [
+      "requests",
+      "2.32.3"
+    ],
+    [
+      "resolvelib",
+      "1.0.1"
+    ],
+    [
+      "rich",
+      "13.9.4"
+    ],
+    [
+      "setuptools",
+      "70.3.0"
+    ],
+    [
+      "tomli",
+      "2.2.1"
+    ],
+    [
+      "truststore",
+      "0.10.0"
+    ],
+    [
+      "typing-extensions",
+      "4.12.2"
+    ],
+    [
+      "urllib3",
+      "1.26.20"
+    ]
+  ],
+  "manifests": {
+    "amd64": "sha256:e5f111e320bd431775d7818d3f6aec0b9109e8b522550992d49487b77974648a",
+    "arm64": "sha256:70e7857004d8f05ab51fa1e3fe76979ea3ca6b9d3af88acdb68bffb4a83cc664"
+  },
+  "multiarch_manifest": "sha256:7280d0a3f2259d46c7c6201e195c000563ef06cc030a489478eb947a7d395149",
+  "native_payload_sha256": {
+    "amd64": {
+      "usr/local/lib/python3.12/site-packages/_cffi_backend.cpython-312-x86_64-linux-gnu.so": "9bc1d08072255a5ec2db10fc75df1dd9e73097a75cd9150cfe875ebd6712f17c",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_http_parser.cpython-312-x86_64-linux-gnu.so": "fbdb69d4b707f0fa75ef3e5d72cc10681903fe428bdba1be2fd9eecbfa5009b2",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_http_writer.cpython-312-x86_64-linux-gnu.so": "36f687dda2b63a85a305deed8d896551cbc74034cbb285ab91d099210b1b2338",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_websocket/mask.cpython-312-x86_64-linux-gnu.so": "8f9be7e800e262ed6f2332b9818e8b9165adc23c14612c54a2aac887113b1038",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_websocket/reader_c.cpython-312-x86_64-linux-gnu.so": "1c727b5d9234ddcdbac7d8c38ffdc49b327598d86e5570b427e68306fee6d028",
+      "usr/local/lib/python3.12/site-packages/cryptography/hazmat/bindings/_rust.abi3.so": "1e5d23fa66915204b9b67202a46993844d81cda56f6ad52cead2def37617ee29",
+      "usr/local/lib/python3.12/site-packages/frozenlist/_frozenlist.cpython-312-x86_64-linux-gnu.so": "533163376b8ddb84f3f3a49d12ba74eda261e0b3a9f00d30f448719033f88b71",
+      "usr/local/lib/python3.12/site-packages/multidict/_multidict.cpython-312-x86_64-linux-gnu.so": "00c8b166bff1d2a4f754fff1f6b3e1a5bbb6248e878c39a8478df111885cc4a2",
+      "usr/local/lib/python3.12/site-packages/multidict/_testcapi.cpython-312-x86_64-linux-gnu.so": "9c44ee61572f4f298502163bd4c84c4a037f690549c5e278e4773549fc32c994",
+      "usr/local/lib/python3.12/site-packages/orjson/orjson.cpython-312-x86_64-linux-gnu.so": "6a09a45a5fec25fd32518e91f98dcfadf029731adce224762b1d1c4e6822ba86",
+      "usr/local/lib/python3.12/site-packages/propcache/_helpers_c.cpython-312-x86_64-linux-gnu.so": "1b7513ea693a5e70b5f70f33242553ea3d1c0b33dbfcbd0dd4e3e4d46c57d1e4",
+      "usr/local/lib/python3.12/site-packages/yarl/_quoting_c.cpython-312-x86_64-linux-gnu.so": "deae0fb92793730e5b3924f267c03225360f0756e4cbb3971c5a048010b3245e"
+    },
+    "arm64": {
+      "usr/local/lib/python3.12/site-packages/_cffi_backend.cpython-312-aarch64-linux-gnu.so": "23e198f625ece5106ebdf2f90c7219b1fe204bb6d264021aa5a6dd892195e59a",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_http_parser.cpython-312-aarch64-linux-gnu.so": "80e17c20a6c5a216c9fd31b8cb3675d9dab50bb85b84706210a64adda19f8274",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_http_writer.cpython-312-aarch64-linux-gnu.so": "5c9ee5d8c9d9df610167dc50e794d356641dda8e92850a2525ea14ba3c9097c2",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_websocket/mask.cpython-312-aarch64-linux-gnu.so": "2aa90bfdba889313b8bf890a14f727ea4fddfd7455392d60d5f3f1a6456ca334",
+      "usr/local/lib/python3.12/site-packages/aiohttp/_websocket/reader_c.cpython-312-aarch64-linux-gnu.so": "d5a04fba6beb291b5357a5df70213cb0ca2d414b90ab023770fd78cca925c185",
+      "usr/local/lib/python3.12/site-packages/cryptography/hazmat/bindings/_rust.abi3.so": "b52e6ae53c343ce97478ee10d93a0263576d778de65333c234577298d1e9ef07",
+      "usr/local/lib/python3.12/site-packages/frozenlist/_frozenlist.cpython-312-aarch64-linux-gnu.so": "111659811c862ca6e80545ceb2de3437fe4550a7dda72333e425aa3ec0b38c15",
+      "usr/local/lib/python3.12/site-packages/multidict/_multidict.cpython-312-aarch64-linux-gnu.so": "d7a3a29edfc6ee2c3433a650dbde860badac7d021683c07fb2387c2571b17097",
+      "usr/local/lib/python3.12/site-packages/multidict/_testcapi.cpython-312-aarch64-linux-gnu.so": "7a8a866045b030d073f00a0856bca84309375d49f3e9e4c6542fca527dc73d3a",
+      "usr/local/lib/python3.12/site-packages/orjson/orjson.cpython-312-aarch64-linux-gnu.so": "2a020f130d1bc1f90adf629624cbea2ded11a9ea32aa8c4ac75db2acddd6aa28",
+      "usr/local/lib/python3.12/site-packages/propcache/_helpers_c.cpython-312-aarch64-linux-gnu.so": "ad11803467652022ec7944d56cc8a273b2fecb387b7c6fd348eb4113ec8fd712",
+      "usr/local/lib/python3.12/site-packages/yarl/_quoting_c.cpython-312-aarch64-linux-gnu.so": "9298de1070b0019f4a5b90c0d6f5be5e7440878cace29a0bfa465472f3e053ac"
+    }
+  },
+  "native_sbom_sha256": {
+    "amd64": {
+      "cryptography-rust.cyclonedx.json": "276698f27a144895ba9bff41dcf72cd07a5d9e9341c34acd3b077a8a6f670274",
+      "orjson.cyclonedx.json": "a6a3720da87841c796ff19872ad341d3b66bb4ae0877a24e7abe863bfb71a7a6",
+      "sbom.json": "24fc82629a79200a7324e7bb4bd0ba32e17f038155964559cda5f7159e29d194"
+    },
+    "arm64": {
+      "cryptography-rust.cyclonedx.json": "2b7656ab2086110daf4d70fd927aa2211cbf7845b8013e5e39576190587d9307",
+      "orjson.cyclonedx.json": "5f3644bde22318c78c1c5a3f2390f2fcb285649519f49f06a65e932e6318dbd2",
+      "sbom.json": "7e92c245d2864243e7a2a578b9fb714d089b441ab580e202568b882b769b991d"
+    }
+  },
+  "native_sources": [
+    {
+      "filename": "Python-3.12.16.tar.xz",
+      "sha256": "b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+      "url": "https://www.python.org/ftp/python/3.12.16/Python-3.12.16.tar.xz"
+    },
+    {
+      "filename": "libffi-3.4.6.tar.gz",
+      "sha256": "9ac790464c1eb2f5ab5809e978a1683e9393131aede72d1b0a0703771d3c6cda",
+      "url": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.6"
+    },
+    {
+      "filename": "openssl-4.0.3.tar.gz",
+      "sha256": "325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9",
+      "url": "https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz"
+    },
+    {
+      "filename": "Dockerfile.python-3.12.16-slim-trixie",
+      "sha256": "2a40fb4db33a3b136ced0600587c66493d27a449d218e1643033bd586982fec4",
+      "url": "https://raw.githubusercontent.com/docker-library/python/3d7e95597e56a415d9e4abc0f15877e005d2cb2e/3.12/slim-trixie/Dockerfile"
+    },
+    {
+      "filename": "cffi-2.1.1-ci.yaml",
+      "sha256": "b1910ddbfc69d2fbe41f1493cb564658d0970522bfeb5e6fe93d3288c802736c",
+      "url": "https://raw.githubusercontent.com/python-cffi/cffi/v2.1.1/.github/workflows/ci.yaml"
+    },
+    {
+      "filename": "cryptography-50.0.2-wheel-builder.yml",
+      "sha256": "d5a13b5c376e9944488bf45ad9657ba10c98cee4f60af8f42c276d3ee6df7b01",
+      "url": "https://raw.githubusercontent.com/pyca/cryptography/50.0.2/.github/workflows/wheel-builder.yml"
+    },
+    {
+      "filename": "rust-src-1.98.1.tar.xz",
+      "sha256": "5c846ebcebcc7e2e0777a4cdaa12051691593f16a7e94edbae5e6241cc62d98c",
+      "url": "https://static.rust-lang.org/dist/rust-src-1.98.1.tar.xz"
+    },
+    {
+      "filename": "rust-src-nightly-2026-10-01.tar.xz",
+      "sha256": "c88c3e64e73461bbca1d1e49a99d62e82b2106c4a6d3122d4ed9fe520e4dbdf0",
+      "url": "https://static.rust-lang.org/dist/2026-10-01/rust-src-nightly.tar.xz"
+    },
+    {
+      "filename": "rust-48a229cea-LICENSE-MIT",
+      "notice": true,
+      "sha256": "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/48a229ceaefd4985c50990b14116b6d856af0985/LICENSE-MIT"
+    },
+    {
+      "filename": "rust-48a229cea-LICENSE-APACHE",
+      "notice": true,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/48a229ceaefd4985c50990b14116b6d856af0985/LICENSE-APACHE"
+    },
+    {
+      "filename": "rust-48a229cea-COPYRIGHT",
+      "notice": true,
+      "sha256": "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/48a229ceaefd4985c50990b14116b6d856af0985/COPYRIGHT"
+    },
+    {
+      "filename": "rust-21b707e3f-LICENSE-MIT",
+      "notice": true,
+      "sha256": "b71bd43a069ca0641a9ecfe585ca7b3c53b5cc1608f8b68321168698e28b5ea1",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/21b707e3f97e0b522ebd2f277a862339625ad83f/LICENSE-MIT"
+    },
+    {
+      "filename": "rust-21b707e3f-LICENSE-APACHE",
+      "notice": true,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/21b707e3f97e0b522ebd2f277a862339625ad83f/LICENSE-APACHE"
+    },
+    {
+      "filename": "rust-21b707e3f-COPYRIGHT",
+      "notice": true,
+      "sha256": "172020dbfd5b53a226dfde77616190a48dcff519b0bc0e6deb91a8450782c4af",
+      "url": "https://raw.githubusercontent.com/rust-lang/rust/21b707e3f97e0b522ebd2f277a862339625ad83f/COPYRIGHT"
+    }
+  ],
+  "oci_wheels": [
+    [
+      "aiohappyeyeballs",
+      "2.7.1"
+    ],
+    [
+      "aiohttp",
+      "3.14.5"
+    ],
+    [
+      "aiosignal",
+      "1.4.0"
+    ],
+    [
+      "attrs",
+      "26.1.0"
+    ],
+    [
+      "bring-api",
+      "1.1.2"
+    ],
+    [
+      "cffi",
+      "2.1.1"
+    ],
+    [
+      "cryptography",
+      "50.0.2"
+    ],
+    [
+      "frozenlist",
+      "1.8.0"
+    ],
+    [
+      "idna",
+      "3.20"
+    ],
+    [
+      "mashumaro",
+      "3.23"
+    ],
+    [
+      "multidict",
+      "7.2.1"
+    ],
+    [
+      "orjson",
+      "3.13.0"
+    ],
+    [
+      "pip",
+      "25.0.1"
+    ],
+    [
+      "propcache",
+      "0.5.4"
+    ],
+    [
+      "pycparser",
+      "3.12"
+    ],
+    [
+      "typing-extensions",
+      "4.16.0"
+    ],
+    [
+      "yarl",
+      "1.25.1"
+    ]
+  ],
+  "python": [
+    "3.12.16",
+    "b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c"
+  ],
+  "revision": "f6445d7c0d4d5ab930f7426f0680c2a86571118d",
+  "version": "0.2.0-beta.1"
+}

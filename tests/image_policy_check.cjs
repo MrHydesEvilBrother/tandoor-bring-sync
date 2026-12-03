@@ -171,7 +171,24 @@ function packageResponses(...responses) {
   assert.equal(workflow.concurrency['cancel-in-progress'],false);
   assert.equal(workflow.jobs.authorize.permissions.packages,'read');
   assert.equal(workflow.jobs.publish.permissions.packages,'write');
-  assert.deepEqual(workflow.jobs.publish.needs,['authorize','build']);
+  const distribution = workflow.jobs.distribution;
+  assert.deepEqual(distribution.needs, ['authorize', 'build']);
+  assert.equal(distribution.uses, './.github/workflows/container-distribution.yaml');
+  assert.deepEqual(distribution.permissions, {contents:'read',actions:'read'});
+  assert.deepEqual(distribution.with, {
+    revision:'${{ fromJSON(needs.authorize.outputs.plan).sha }}',
+    version:'${{ fromJSON(needs.authorize.outputs.plan).version }}',
+    exact_beta1:"${{ fromJSON(needs.authorize.outputs.plan).version == '0.2.0-beta.1' }}"
+  });
+  assert.equal(distribution.if.replace(/\s+/g, ' '),
+    "${{ !cancelled() && inputs.mode == 'release' && needs.authorize.result == 'success' && " +
+    "(needs.build.result == 'success' || (needs.build.result == 'skipped' && " +
+    "fromJSON(needs.authorize.outputs.plan).version == '0.2.0-beta.1')) }}");
+  assert.deepEqual(workflow.jobs.publish.needs, ['authorize', 'build', 'distribution']);
+  assert.equal(workflow.jobs.publish.if.replace(/\s+/g, ' '),
+    "${{ !cancelled() && needs.authorize.result == 'success' && " +
+    "((inputs.mode == 'release' && needs.distribution.result == 'success') || " +
+    "(inputs.mode == 'private-test' && needs.build.result == 'success')) }}");
   assert.equal(workflow.jobs.publish.environment,'${{ fromJSON(needs.authorize.outputs.plan).environment }}');
   assert.equal(initial.environment,'ghcr-private-publication');
   assert.equal(initial.visibility,'private');
@@ -203,6 +220,42 @@ function packageResponses(...responses) {
   assert.equal(verified.calls,1);
   const writer = publishSteps.findIndex(s=>s.env?.GHCR_TOKEN);
   assert(publishSteps.indexOf(verification[0]) < writer && writer < publishSteps.indexOf(verification[1]));
+  const sourceGate = publishSteps.find(step => step.name === 'Verify the public release offers the matching source assets');
+  assert.equal(sourceGate.if, "inputs.visibility == 'public'");
+  assert(publishSteps.indexOf(verification[0]) < publishSteps.indexOf(sourceGate) && publishSteps.indexOf(sourceGate) < writer);
+  const checkPublicSources = new AsyncFunction('github','context','require','process',sourceGate.with.script);
+  const expectedAsset = {name:'corresponding-source.tar',size:1024,sha256:'sha256:'+'1'.repeat(64)};
+  const asset = {name:expectedAsset.name,size:expectedAsset.size,state:'uploaded',digest:expectedAsset.sha256};
+  const receipt = {tag:publicPlan.tag,revision:publicPlan.sha,source_assets:[expectedAsset]};
+  const listReleaseAssets = () => {};
+  const checkSources = (assets, verifiedReceipt = receipt) => checkPublicSources({
+    rest:{repos:{
+      getReleaseByTag:async params => {
+        assert.deepEqual(params, {...repo,tag:publicPlan.tag});
+        return {data:{id:42}};
+      },
+      listReleaseAssets
+    }},
+    paginate:async (method,params) => {
+      assert.equal(method, listReleaseAssets);
+      assert.deepEqual(params, {...repo,release_id:42,per_page:100});
+      return assets;
+    }
+  }, {repo}, module => {
+    assert.equal(module, 'node:fs');
+    return {readFileSync:path => {
+      assert.equal(path, 'distribution/container-distribution.json');
+      return JSON.stringify(verifiedReceipt);
+    }};
+  }, {env:{PLAN:JSON.stringify(publicPlan)}});
+  await checkSources([asset]);
+  for (const assets of [[], [{...asset,name:'another.tar'}], [{...asset,size:2048}],
+      [{...asset,digest:'sha256:'+'2'.repeat(64)}], [{...asset,state:'new'}]]) {
+    await assert.rejects(checkSources(assets), /Upload the matching release asset before approval/);
+  }
+  for (const fields of [{tag:'v0.2.0-beta.2'}, {revision:'b'.repeat(40)}, {source_assets:[]}]) {
+    await assert.rejects(checkSources([asset], {...receipt,...fields}), /Invalid corresponding-source receipt/);
+  }
   for (const step of verification) {
     assert.equal(step.with['github-token'], '${{ secrets.GHCR_METADATA_READ_TOKEN || github.token }}');
   }
@@ -222,6 +275,8 @@ function packageResponses(...responses) {
   assert.deepEqual(callers,['ci.yaml:images','images.yaml:build']);
   assert.equal(ci.jobs.images.with.upload_image_artifact,undefined);
   assert.equal(workflow.jobs.build.needs,'authorize');
+  assert.equal(workflow.jobs.build.if,
+    "inputs.mode == 'private-test' || fromJSON(needs.authorize.outputs.plan).version != '0.2.0-beta.1'");
   assert.equal(workflow.jobs.build.with.source_sha,'${{ fromJSON(needs.authorize.outputs.plan).sha }}');
   assert.equal(workflow.jobs.build.with.upload_image_artifact,true);
   assert(!JSON.stringify(ci).includes('actions/upload-artifact'));
@@ -246,6 +301,27 @@ function packageResponses(...responses) {
   assert.equal(uploads[0].with.path,'${{ runner.temp }}/image.tar');
   assert.equal(uploads[0].with.name,'image-${{ matrix.arch }}');
   assert.equal(uploads[0].with['if-no-files-found'],'error');
-  assert.equal(workflow.jobs.publish.steps.find(s=>s.uses?.startsWith('actions/download-artifact@')).with.pattern,'image-*');
-  console.log('PASS: exact main/release provenance, GHCR gates, least privilege, native image tests, and publication-only artifact retention');
+  const publishDownloads = publishSteps.filter(step => step.uses?.startsWith('actions/download-artifact@'));
+  assert.deepEqual(publishDownloads.map(step => [step.if, step.with]), [
+    ["inputs.mode == 'private-test'", {pattern:'image-*',path:'artifacts'}],
+    ["inputs.mode == 'release'", {name:'release-oci',path:'distribution'}]
+  ]);
+  assert(publishDownloads.every(step => publishSteps.indexOf(step) < writer));
+
+  const prepare = yaml.load(fs.readFileSync('.github/workflows/container-distribution.yaml','utf8'));
+  assert.deepEqual(prepare.permissions, {contents:'read',actions:'read'});
+  assert.deepEqual(Object.keys(prepare.jobs), ['distribution']);
+  assert.equal(prepare.jobs.distribution.permissions, undefined);
+  const preparationSteps = prepare.jobs.distribution.steps;
+  const assemble = preparationSteps.find(step => step.run?.includes('prepare_container_distribution.py'));
+  assert(assemble.run.includes('cmp docs/container-beta.1-digests.json distribution/oci/container-distribution.json'));
+  assert.equal(assemble.if, undefined);
+  const distributionUploads = preparationSteps.filter(step => step.uses?.startsWith('actions/upload-artifact@'));
+  assert.deepEqual(distributionUploads.map(step => [step.with.name,step.with.path]), [
+    ['release-oci','distribution/oci/'], ['release-sources','distribution/sources/']
+  ]);
+  assert(distributionUploads.every(step => preparationSteps.indexOf(assemble) < preparationSteps.indexOf(step)));
+  assert(!JSON.stringify(prepare).includes('packages'));
+  assert(!JSON.stringify(prepare).includes('secrets.'));
+  console.log('PASS: exact main/release provenance, GHCR gates, least privilege, native image tests, and verified distribution artifacts');
 })().catch(error=>{console.error(error);process.exit(1);});

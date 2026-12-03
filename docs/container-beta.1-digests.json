@@ -1,0 +1,39 @@
+{
+  "final": {
+    "archive_sha256": "01fcaf3366757d5756641b7430cdd57168e47bc1d108dbbf7ed9f57f4c11b642",
+    "index": "sha256:126b3434064c9e004b9c062ac2ae624c49c959b21bd6cbda7740c06b41c81e77",
+    "manifests": {
+      "amd64": "sha256:395ddcc7fe2e6ab9956dfe09812360133b8e1ff1bb908ed4de9649b25ae0ea0c",
+      "arm64": "sha256:01a01bbad142671672e55484631db93425966243b40a1cb1ee34500ac7de35e8"
+    }
+  },
+  "notice_layer": {
+    "diff_id": "sha256:cc94cdc348f7ea3c3ed386d4be01e94d4ed7461749479861a7a81ed50dbe7efb",
+    "digest": "sha256:39e7f6a5273d8b4f7ecafa665de02d1d46c5e5da1e45f9518f73a91c4bdbb8b7",
+    "files": 742,
+    "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+    "size": 781451
+  },
+  "original": {
+    "index": "sha256:7280d0a3f2259d46c7c6201e195c000563ef06cc030a489478eb947a7d395149",
+    "manifests": {
+      "amd64": "sha256:e5f111e320bd431775d7818d3f6aec0b9109e8b522550992d49487b77974648a",
+      "arm64": "sha256:70e7857004d8f05ab51fa1e3fe76979ea3ca6b9d3af88acdb68bffb4a83cc664"
+    }
+  },
+  "revision": "f6445d7c0d4d5ab930f7426f0680c2a86571118d",
+  "source_assets": [
+    {
+      "name": "tandoor-bring-sync-0.2.0-beta.1-container-sources-01-of-01.tar",
+      "sha256": "sha256:245d7186f333e68db0a0b978733360c72b253c5bea19d7e6d161fef0d6961aa8",
+      "size": 538654720
+    },
+    {
+      "name": "tandoor-bring-sync-0.2.0-beta.1-container-sources.SHA256SUMS",
+      "sha256": "sha256:8e108664eb875864ca2a0b65174a7a60d27943d8a10f298db43762273c817a4e",
+      "size": 129
+    }
+  ],
+  "tag": "v0.2.0-beta.1",
+  "version": "0.2.0-beta.1"
+}

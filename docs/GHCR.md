@@ -21,6 +21,9 @@ anonymously. See [installation](INSTALL.md) and [backup and rollback](MAINTENANC
 
 ## Commission the package privately
 
+For beta.1 use the [verified distribution archive](CONTAINER_DISTRIBUTION.md).
+The first version tag must point to its notice-bearing index.
+
 This is a one-time, separately approved maintainer procedure. Start from the
 reviewed first Release Please tag and exact successful main CI. On native
 amd64 and arm64 runners build from that SHA with the OCI source, revision and
@@ -87,6 +90,9 @@ an empty registry credential store. GitHub does not allow a public package to
 return to private visibility.
 
 ## Distribution/license boundary
+
+Use the [container source and notices guide](CONTAINER_DISTRIBUTION.md) to
+generate the matching source assets and convey the required notices.
 
 Review the exact amd64 and arm64 digests, image contents, vulnerability scan
 results and dependency and native component inventories before distribution.
