@@ -316,7 +316,10 @@ const assert = require('assert/strict');
       assert((await page.locator('.card').innerText()).includes('404'));
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Mapping review overflow');
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          `Mapping review overflows at ${width}px in ${language}`);
+        assert(await page.locator('.page-heading h1').evaluate(heading => heading.scrollWidth <= heading.clientWidth),
+          `Mapping review heading overflows at ${width}px in ${language}`);
       }
       await confirmForm.locator('input[name="uncertainty"]').check();
       await confirmForm.locator('input[name="confirm"]').check();
