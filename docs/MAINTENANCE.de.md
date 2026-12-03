@@ -25,9 +25,8 @@ Sichere Adresse und Installations-UUID mit den passenden Bridge- und Tandoor-Bac
 
 Verwende für planbare Updates einen veröffentlichten, festen Tag. Für einen
 privaten Test bekommst du den genauen Tag vom Betreiber. Ein GitHub-Quellcode-Release
-kann vor dem zugehörigen Image erscheinen. Falls verfügbar,
-folgt `beta` veröffentlichten Vorabversionen und `latest` stabilen Versionen.
-Ein beweglicher Tag aktualisiert laufende Container erst nach deinem Eingriff.
+kann vor dem zugehörigen Image erscheinen. `latest` folgt dem neuesten
+freigegebenen öffentlichen Image, einschließlich Betas.
 [Image-Tags und Verfügbarkeit](GHCR.de.md#tags-and-availability)
 
 1. Notiere Tag und Digest des aktuellen Images oder sichere das alte lokale

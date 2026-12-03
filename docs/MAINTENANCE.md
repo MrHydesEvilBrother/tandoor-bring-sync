@@ -24,10 +24,10 @@ Keep the exact origin and installation UUID with the matching bridge and Tandoor
 
 ## Choose an image and update deliberately
 
-Use a fixed tag available in GHCR for predictable upgrades. Use the operator's exact tag for a private test. A GitHub source release can
-exist before its image is published. If available, `beta` tracks published
-prereleases and `latest` tracks published stable releases. Rolling tags move
-without updating an existing container. [GHCR tags and availability](GHCR.md#tags-and-availability)
+Use a fixed tag available in GHCR for predictable upgrades. Use the operator's
+exact tag for a private test. A GitHub source release can exist before its image
+is published. `latest` follows the newest approved public image, including beta
+releases. [GHCR tags and availability](GHCR.md#tags-and-availability)
 
 1. Record the current tag and image digest or save the old local image. Keep the
    Compose/stack settings and actual mounted volume name. Stop the bridge and

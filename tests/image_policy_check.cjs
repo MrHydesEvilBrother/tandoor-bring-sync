@@ -226,7 +226,13 @@ function packageResponses(...responses) {
   assert(publishSteps.indexOf(verification[0]) < writer && writer < publishSteps.indexOf(verification[1]));
   const sourceGate = publishSteps.find(step => step.name === 'Verify the public release offers the matching source assets');
   assert.equal(sourceGate.if, "fromJSON(needs.authorize.outputs.plan).visibility == 'public'");
-  assert(publishSteps[writer].run.includes("'--visibility',p['visibility']"));
+  const publishStep = publishSteps[writer];
+  assert(publishStep.run.includes("visibility=p['visibility']"));
+  assert(publishStep.run.includes("registry.login(os.environ['GITHUB_ACTOR'], os.environ.pop('GHCR_TOKEN'))"));
+  assert.equal(publishStep.env.DOCKER_CONFIG, '${{ runner.temp }}/ghcr-docker-config');
+  const cleanup = publishSteps.find(step => step.name === 'Remove registry credentials');
+  assert.equal(cleanup.if, 'always()');
+  assert(cleanup.run.includes('$RUNNER_TEMP/ghcr-docker-config/config.json'));
   assert(publishSteps.indexOf(verification[0]) < publishSteps.indexOf(sourceGate) && publishSteps.indexOf(sourceGate) < writer);
   const checkPublicSources = new AsyncFunction('github','context','require','process',sourceGate.with.script);
   const expectedAsset = {name:'corresponding-source.tar',size:1024,sha256:'sha256:'+'1'.repeat(64)};

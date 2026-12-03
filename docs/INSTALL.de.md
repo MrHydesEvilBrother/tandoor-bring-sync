@@ -33,7 +33,7 @@ Bearbeite vor dem Start die `.env`:
 | --- | --- |
 | `TANDOOR_URL` | Öffentliche Tandoor-HTTPS-Adresse, z. B. `https://tandoor.example.invalid` (ohne Pfad oder abschließenden Schrägstrich). |
 | `TANDOOR_INSTANCE_ID` | Zufällige UUIDv4, die einmalig der geprüften Tandoor-Installation zugeordnet wird. |
-| `IMAGE_TAG` | Pflichtangabe. Wähle einen verfügbaren GHCR-Tag, etwa `v0.2.0-beta.1` oder nach der Freigabe `latest`. |
+| `IMAGE_TAG` | Pflichtangabe. Die Vorlage verwendet `latest`. Nutze einen festen Tag wie `v0.2.0-beta.2` für kontrollierte Updates und Rollbacks. |
 | `PUBLIC_PATH` | Standard: `/bring-sync`. |
 | `TANDOOR_SESSION_COOKIE` | Standard: `sessionid`; muss zu Tandoor passen. |
 | `BRIDGE_PORT` | Nur allgemeine Compose-Datei; Standard: `8080` an der Loopback-Adresse des Hosts. |

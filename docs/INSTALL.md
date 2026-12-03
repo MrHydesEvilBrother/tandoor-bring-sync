@@ -27,7 +27,7 @@ Edit `.env` before starting:
 | --- | --- |
 | `TANDOOR_URL` | Public Tandoor HTTPS origin, e.g. `https://tandoor.example.invalid` (no path or trailing slash). |
 | `TANDOOR_INSTANCE_ID` | Random UUIDv4 assigned once to the verified Tandoor installation. |
-| `IMAGE_TAG` | Required. Choose an available GHCR tag, such as `v0.2.0-beta.1` or `latest` once published. |
+| `IMAGE_TAG` | Required. The example uses `latest`. Use a fixed tag such as `v0.2.0-beta.2` for controlled updates and rollback. |
 | `PUBLIC_PATH` | Default: `/bring-sync`. |
 | `TANDOOR_SESSION_COOKIE` | Default: `sessionid`; match Tandoor. |
 | `BRIDGE_PORT` | Generic Compose only; default: `8080` on host loopback. |

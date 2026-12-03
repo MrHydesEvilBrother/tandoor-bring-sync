@@ -110,7 +110,7 @@ def inspect(archives, revision, version, architectures):
 def bundle(archives, output, revision, version, architectures, epoch):
     blobs, index = inspect(archives, revision, version, architectures)
     files = {**blobs, 'oci-layout': encoded({'imageLayoutVersion': '1.0.0'}), 'index.json': encoded(index)}
-    # A named root descriptor lets skopeo copy the entire multi-platform index.
+    # Keep one named descriptor for tools to select the exact tested index blob.
     root = files['index.json']
     root_digest = digest(root)
     files['blobs/sha256/' + root_digest[7:]] = root
