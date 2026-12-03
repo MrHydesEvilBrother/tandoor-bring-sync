@@ -24,6 +24,9 @@ Images lassen sich anonym abrufen. Siehe [Installation](INSTALL.de.md) und
 
 ## Paket privat initialisieren
 
+Für beta.1 das [geprüfte Auslieferungsarchiv](CONTAINER_DISTRIBUTION.de.md) verwenden.
+Der erste Versions-Tag verweist auf dessen Index mit Lizenzhinweisen.
+
 Der Owner genehmigt dieses einmalige Verfahren separat. Ausgangspunkt sind der
 geprüfte erste Release-Please-Tag und die erfolgreiche Main-CI für genau dessen
 SHA. Baue je ein natives Image für amd64 und arm64 mit OCI-Quelle, Revision und

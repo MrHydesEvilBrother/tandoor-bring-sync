@@ -2,89 +2,90 @@
 
 [English](CONTAINER_DISTRIBUTION.md)
 
-Die Anwendung steht unter MIT. Debian, CPython und die Wheels behalten ihre
-jeweiligen Lizenzen. Das gilt auch für Inhalte in unteren OCI-Layern. Das
-Quellpaket für beta.1 gilt für beide auditierten Manifeste aus der
-[Release-Datei](container-sources-beta.1.json). Diese Dokumentation ändert weder
-den Quell-Commit noch die ursprünglichen Image-Digests.
+Die öffentliche Compose-Installation lädt das Image anonym aus GHCR. Der
+Versions-Tag `v0.2.0-beta.1` ist für das endgültige Image mit Lizenzhinweisen
+vorgesehen. Die Git-Referenz und alle auditierten Laufzeit-Layer bleiben
+erhalten. Jede Architektur erhält denselben zusätzlichen Layer unter
+`/usr/share/doc/tandoor-bring-sync-container/`. Der bestehende Compose-Aufruf
+braucht keine Änderung.
 
-## Download und Prüfung
+## Artefakte mit PowerShell herunterladen
 
-Die Dateien `*-container-sources-*.tar` und die zugehörige
-`*-container-sources.SHA256SUMS` gehören in den [GitHub Release für beta.1](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases/tag/v0.2.0-beta.1) neben die
-Anleitung zum Binärdownload. Den Release auf der GHCR-Paketseite unmittelbar
-beim Digest verlinken. Die Quellen müssen ohne Registry-Konto oder zusätzliche
-Kosten erreichbar bleiben, solange das Projekt die passenden Binärdateien
-anbietet. Alle Teile sind einzeln entpackbare Tar-Archive.
+Der [Build-only-Workflow](../.github/workflows/container-distribution.yaml)
+verarbeitet die beiden ursprünglichen Artefakte aus Actions-Run `46919101598`.
+Er schreibt weder nach GHCR noch in Releases. Die folgenden Befehle setzen
+eine bei GitHub angemeldete CLI voraus. Auf dem Windows-Rechner sind Docker
+und WSL entbehrlich.
 
-```sh
-sha256sum -c tandoor-bring-sync-0.2.0-beta.1-container-sources.SHA256SUMS
-mkdir container-sources
-for part in tandoor-bring-sync-0.2.0-beta.1-container-sources-*.tar; do
-  tar -xf "$part" -C container-sources
-done
-(cd container-sources && sha256sum -c SHA256SUMS)
+```powershell
+$Repo = 'MrHydesEvilBrother/tandoor-bring-sync'
+$Branch = 'docs/beta1-container-distribution'
+$Head = gh pr view 2 --repo $Repo --json headRefOid --jq '.headRefOid'
+$Run = gh run list --repo $Repo --branch $Branch --event pull_request --limit 30 --json databaseId,workflowName,headSha |
+    ConvertFrom-Json | Where-Object { $_.workflowName -eq 'Prepare container distribution' -and $_.headSha -eq $Head } |
+    Select-Object -First 1 -ExpandProperty databaseId
+if (-not $Run) { throw 'Der Build-only-Run für den aktuellen PR-Commit fehlt.' }
+gh run watch $Run --repo $Repo --exit-status
+if ($LASTEXITCODE -ne 0) { throw 'Die Vorbereitung ist fehlgeschlagen.' }
+gh run download $Run --repo $Repo --name release-oci --name release-sources --dir beta1-distribution
+if ($LASTEXITCODE -ne 0) { throw 'Der Artefakt-Download ist fehlgeschlagen.' }
+$Receipt = Get-Content .\beta1-distribution\release-oci\container-distribution.json -Raw | ConvertFrom-Json
+$Hash = (Get-FileHash .\beta1-distribution\release-oci\image.tar -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($Hash -ne $Receipt.final.archive_sha256) { throw 'OCI-Prüfsumme stimmt nicht.' }
+foreach ($Asset in $Receipt.source_assets) {
+    $Path = Join-Path .\beta1-distribution\release-sources $Asset.name
+    $Digest = 'sha256:' + (Get-FileHash $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($Digest -ne $Asset.sha256) { throw "Prüfsumme stimmt nicht für $($Asset.name)." }
+}
+$Receipt.final.index
 ```
 
-`SOURCE-MANIFEST.json` ordnet den Images und Layern die Originalquellen mit
-SHA-256-Prüfsummen zu. `sources/debian/` enthält die `.dsc`-Dateien, Archive,
-Patches und Buildregeln. CPython, das passende Buildrezept des Python-Images und
-native Quellen liegen in `sources/native/`. Quellcode und Dockerfile der
-Anwendung liegen in `sources/application.tar`. Die Python-Sdists erfassen auch
-die in unteren Layern verbliebenen Pakete. Rust-Archive werden gegen die
-passenden Cargo-Lockdateien geprüft. Die Quellen der Rust-Standardbibliotheken
-entsprechen den in den Wheels eingebetteten Compiler-Revisionen. Lizenztexte und Copyright-Hinweise liegen
-in `notices/`.
+Der Run lässt sich auch im Actions-Tab von PR #2 öffnen. Nach Aufnahme des
+Workflows in den Standardbranch kann der Owner den Build-only-Workflow
+manuell ausführen. Die ursprünglichen Actions-Artefakte müssen dafür
+weiterhin verfügbar sein. OCI und Quellen aus einem erfolgreichen Run
+dauerhaft sichern. Die geprüfte Zuordnung steht im
+[Digest-Protokoll](container-beta.1-digests.json).
 
-Das Paket enthält die GPL- und LGPL-Quellen der ausgelieferten Paketversionen.
-Quellen, Builddateien und Hinweise ermöglichen auch den Austausch und Neubau
-von LGPL-Komponenten einschließlich statischer Bestandteile. Die MPL-Quellen
-umfassen orjson, certifi und die betroffenen Debian-CA-Zertifikatsdateien.
-Bei Weitergabe gelten die Lizenzen der jeweiligen Komponenten.
+## Lokaler Ersatzweg mit PowerShell
 
-## Quellpaket für beta.1 erzeugen
+Benötigt werden Git, GitHub CLI, Python ab 3.11 und `curl.exe`. In PowerShell
+`git archive --output` verwenden, damit die TAR-Datei binär geschrieben wird.
 
-Die [englische Befehlsfolge](CONTAINER_DISTRIBUTION.md#generate-for-beta1) lädt
-die beiden Original-Artefakte aus Actions-Run `46919101598`, archiviert den
-Release-Commit und startet den Generator. Benötigt werden Git, Python ab 3.11,
-curl, einige GB freier Speicher sowie HTTPS-Zugriff auf Debian Snapshot, PyPI,
-crates.io und die Quellen in der Release-Datei. Falls der GitHub-CLI-Zugang
-fehlt, die beiden Artefakte in der GitHub-Oberfläche herunterladen und ihre
-ZIP-Pfade direkt angeben. Der Generator prüft die OCI-Digests und begrenzt
-Release-Assets auf jeweils 1,8 Milliarden Bytes. GitHub erlaubt pro Asset
-weniger als 2 GiB. Nach Freigabe kann der Owner die geprüften Archive und Checksums
-als Assets zum vorhandenen Release hinzufügen.
+```powershell
+$Repo = 'MrHydesEvilBrother/tandoor-bring-sync'
+$Sha = 'f6445d7c0d4d5ab930f7426f0680c2a86571118d'
+gh auth setup-git
+gh repo clone $Repo tbs -- --branch docs/beta1-container-distribution
+Set-Location tbs
+gh run download 46919101598 --repo $Repo --name image-amd64 --name image-arm64 --dir inputs
+git archive --format=tar --output=inputs/application.tar $Sha
+py -3.12 scripts/prepare_container_distribution.py `
+  --amd64 inputs/image-amd64/image.tar --arm64 inputs/image-arm64/image.tar `
+  --app-source inputs/application.tar --release-lock docs/container-sources-beta.1.json `
+  --output distribution
+```
 
-## Künftige Releases
+Dieser Weg benötigt mehrere GB freien Speicher und HTTPS-Zugriff auf Debian
+Snapshot, PyPI, crates.io und die Quellen aus der Release-Datei. Ein kurzer
+lokaler Checkout-Pfad lässt Platz für die Namen der Upstream-Lizenzdateien.
+`distribution/oci/container-distribution.json` enthält die Prüfsummen für
+diesen Lauf.
 
-1. Getestete native OCI-Artefakte, Anwendungssourcen und den Multiarch-Digest
-   sichern. Eine Kopie der Release-Datei auf Version, Commit und Digests
-   aktualisieren.
-2. Der Generator liest die Debian-Paketdaten jedes Layers einschließlich
-   `Built-Using` und `Static-Built-Using`, prüft `.dsc`-Checksummen und lädt
-   gemeinsame Quellen nur einmal. Geänderte Python-Bootstrap-Pakete, native
-   Wheel-Binärdateien und SBOMs sowie ergänzende native Pins gezielt prüfen
-   und in der Datei aktualisieren. Derselbe Befehl erzeugt mit
-   `--inventory-only` in einem leeren Ausgabeverzeichnis die beobachteten
-   Versions- und Prüfsummenfelder für den Abgleich. Bei einer Abweichung bricht der Generator ab.
-3. Den Generator mit der neuen Release-Datei ausführen und die Checksums
-   prüfen. Die erzeugten Dateien mit den zugehörigen Images bereitstellen.
+## Freigabe und künftige Releases
 
-## Notices bei der Image-Weitergabe
+Zur späteren Freigabe alle Quell-TARs, ihre Checksummen und das
+Digest-Protokoll an den vorhandenen GitHub Release hängen. Das Quellangebot
+beim Binärdownload und auf der GHCR-Paketseite verlinken. Die Links im neuen
+OCI-Layer führen zum passenden Release. Vor der ersten autorisierten
+Publikation unter `v0.2.0-beta.1` den freien Ziel-Tag und den vorgesehenen
+Paketdatensatz nach dem [GHCR-Verfahren](GHCR.de.md) prüfen. Das vorbereitete
+`image.tar` ist das einzige dafür vorgesehene Image.
 
-Das Original enthält bereits Projekt-, Wheel- und Debian-Lizenztexte. Der
-ergänzende Satz enthält unter anderem den Copyright- und Lizenzhinweis für
-das einkompilierte yyjson sowie Hinweise für statisches libffi, OpenSSL,
-Rust-Crates und pip-Vendor-Code. Bei einem eigenständigen öffentlichen
-Registry-Pull muss dieser Satz mit dem Image weitergegeben werden. Dafür
-genügt eine zusätzliche OCI-Schicht mit den Notices und beiden Dokumenten.
-Das [Dockerfile für diese Schicht](container-notices.Dockerfile) nimmt den
-auditierten Multiarch-Digest als unveränderliche Basis. Die [Befehle für den lokalen OCI-Build](CONTAINER_DISTRIBUTION.md#convey-the-notices-with-the-image)
-erzeugen den Build-Kontext aus dem geprüften Quellpaket. An den Originalen und dem
-beta.1-Tag wird nichts ersetzt. Kandidat und Original erhalten getrennte
-Image-Referenzen mit dokumentierten Digests.
-
-Die Original-OCI-Archive können gemeinsam mit den Lizenzhinweisen in einem
-Download bereitgestellt werden. Das entsprechende Quellpaket gehört direkt
-neben diesen Download. Damit bleiben auch die originalen Image-Digests
-erhalten.
+Der bestehende Release-Workflow bereitet künftig Quellen und Notice-Layer
+nach den nativen Tests automatisch vor. Unveränderte Python- und native
+Komponenten verwenden ihre geprüften Pins. Debian-Quellen kommen direkt aus
+den echten Layer-Inventaren. Bei neuen nativen Komponenten oder abweichenden
+Prüfsummen zeigt der [Inventar-Modus](CONTAINER_DISTRIBUTION.md#later-releases)
+die zu aktualisierenden Angaben. Vor einer öffentlichen Registry-Anmeldung
+gleicht der Workflow die GitHub-Release-Assets mit dem Quellprotokoll ab.

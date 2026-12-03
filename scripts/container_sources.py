@@ -406,8 +406,8 @@ def native_sbom_digest(data):
         for name, sbom in data['sboms'].items()}
 
 
-def assemble(args, stage):
-    reference = json.loads(args.release_lock.read_text())
+def assemble(args, stage, reference=None):
+    reference = reference or json.loads(args.release_lock.read_text())
     docs_dir = args.release_lock.parent
     seen = observe(args, reference, stage)
     if args.inventory_only:
@@ -486,8 +486,8 @@ def assemble(args, stage):
         rust = parallel(executor, rust_source, sorted(crates.items()), downloads, stage)
         deb = parallel(executor, debian_source, sorted(debian.items()), downloads, stage)
 
-    for filename in (args.release_lock.name, 'CONTAINER_DISTRIBUTION.md',
-                     'CONTAINER_DISTRIBUTION.de.md', 'container-notices.Dockerfile'):
+    write_json(stage / 'container-source-lock.json', reference)
+    for filename in ('CONTAINER_DISTRIBUTION.md', 'CONTAINER_DISTRIBUTION.de.md'):
         stage_file(stage, filename, docs_dir / filename)
     stage_file(stage, 'build/container_sources.py', Path(__file__).resolve())
     write_json(stage / 'SOURCE-MANIFEST.json', {

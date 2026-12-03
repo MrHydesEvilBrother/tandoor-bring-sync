@@ -21,6 +21,9 @@ anonymously. See [installation](INSTALL.md) and [backup and rollback](MAINTENANC
 
 ## Commission the package privately
 
+For beta.1 use the [verified distribution archive](CONTAINER_DISTRIBUTION.md).
+The first version tag must point to its notice-bearing index.
+
 This is a one-time, separately approved maintainer procedure. Start from the
 reviewed first Release Please tag and exact successful main CI. On native
 amd64 and arm64 runners build from that SHA with the OCI source, revision and

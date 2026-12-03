@@ -2,124 +2,79 @@
 
 [Deutsch](CONTAINER_DISTRIBUTION.de.md)
 
-The application is MIT-licensed. Debian, CPython and wheel components retain
-their own terms, including in OCI layers hidden by later deletions. The beta.1
-source bundle applies to both audited manifests listed in
-[the release lock](container-sources-beta.1.json). Its source SHA and original
-manifest digests are unchanged by this documentation.
+The application is MIT-licensed. Other components retain their own licenses,
+including files in lower OCI layers. The public Compose installation uses an
+anonymous GHCR pull of the version tag. The served image must contain the
+required copyright and license notices and point to the matching source.
 
-## Download and verify
+## Beta.1 build-only artifacts
 
-For the public [beta.1 release](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases/tag/v0.2.0-beta.1), put the `*-container-sources-*.tar` files and the
-matching `*-container-sources.SHA256SUMS` in the same GitHub Release as the
-binary download instructions. Link that release beside the digest on the
-package page. Download every part without registry credentials or additional
-payment. The project supplying the binaries must maintain access to the matching
-source for as long as it offers those binaries. Each part is a standalone tar
-archive. Extract all parts into the same empty directory.
+The [preparation workflow](../.github/workflows/container-distribution.yaml)
+uses the two original native artifacts from
+[run 46919101598](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/actions/runs/46919101598).
+It checks the fixed revision and OCI manifests, builds the source assets, and
+appends the same notices layer to the tested amd64 and arm64 manifests. It
+runs on updates to the first-party review branch and can run manually from
+the default branch once available there. It has read-only GitHub permissions
+and uses no registry credentials, Docker or WSL.
 
-```sh
-sha256sum -c tandoor-bring-sync-0.2.0-beta.1-container-sources.SHA256SUMS
-mkdir container-sources
-for part in tandoor-bring-sync-0.2.0-beta.1-container-sources-*.tar; do
-  tar -xf "$part" -C container-sources
-done
-(cd container-sources && sha256sum -c SHA256SUMS)
-```
+- `release-oci` contains `image.tar` and `container-distribution.json`.
+- `release-sources` contains the GitHub Release source assets and checksums.
+- The receipt records the original and final index and native manifests, the
+  appended layer, the final archive SHA-256 and the exact source asset hashes.
+  [Beta.1 digest record](container-beta.1-digests.json)
 
-`SOURCE-MANIFEST.json` maps both images and their layers to original sources and
-SHA-256 checksums. Debian `.dsc` files, upstream archives, packaging patches and
-build rules are together under `sources/debian/`. CPython, the pinned Docker
-Official Image recipe, native sources and build references are under
-`sources/native/`. The application source and Dockerfile are in
-`sources/application.tar`. Python sdists include the packages shipped only in
-lower layers. Rust source archives are checked against the exact Cargo
-lockfiles. The two Rust standard-library source archives match the compiler
-revisions embedded in the native wheels. The extracted license and copyright texts are under `notices/`.
+Use the [PowerShell instructions](CONTAINER_DISTRIBUTION.de.md#artefakte-mit-powershell-herunterladen)
+to download and verify both artifacts. The initial GHCR version tag
+`v0.2.0-beta.1` is intended for this final notice-bearing image. Preserve the
+Git tag and use the exact prepared archive for any separately approved
+commissioning. The ordinary Compose files continue to use that version tag.
 
-GPL and LGPL source is provided for the shipped package versions. The notice
-and build material preserves the ability to replace or rebuild LGPL components,
-including static build inputs. MPL source is available for the covered orjson,
-certifi and Debian CA-certificate files. Redistribution of the source and OCI
-bytes retains component-specific license terms.
+## Corresponding source distribution
 
-## Generate for beta.1
+Put every `*-container-sources-*.tar` part and its `*.SHA256SUMS` in the
+matching GitHub Release. Include the receipt as an asset and link the release
+beside the digest on the GHCR package page. Offer source without additional
+payment or an account for as long as the project offers the corresponding
+binaries. The image includes
+`/usr/share/doc/tandoor-bring-sync-container/SOURCE-OFFER.txt` with the release
+URL and asset checksums. Every source part is a standalone TAR. Verify the
+outer SHA-256 values, extract all parts to the same directory, then check
+`SHA256SUMS` inside it.
 
-Requirements are Git, Python 3.11 or newer, curl, a few GB of free disk, and
-HTTPS access to Debian Snapshot, PyPI, crates.io and the source hosts in the
-release lock. Use the original private GitHub Actions ZIPs or their extracted
-OCI `image.tar` files. Access to the Actions run requires GitHub authorization.
+`SOURCE-MANIFEST.json` maps both tested images to the exact sources. Debian
+`.dsc`s, archives, patches and build rules are under `sources/debian/`. CPython,
+the base Docker recipe, native library sources and Rust standard-library
+sources are under `sources/native/`. The bridge source and Dockerfile are in
+`sources/application.tar`. Python sdists include components hidden by lower
+layer deletions, and crate archives are checked against Cargo.lock. Notices
+are under `notices/`. Preserve these license and source terms for the
+GPL, LGPL, MPL and permissive components of the binary distribution.
 
-```sh
-mkdir -p inputs
-gh run download 46919101598 -R MrHydesEvilBrother/tandoor-bring-sync \
-  -n image-amd64 -n image-arm64 -D inputs
-git archive --format=tar f6445d7c0d4d5ab930f7426f0680c2a86571118d > inputs/application.tar
-python3 scripts/container_sources.py \
-  --amd64 inputs/image-amd64/image.tar --arm64 inputs/image-arm64/image.tar \
-  --app-source inputs/application.tar --release-lock docs/container-sources-beta.1.json \
-  --cache .container-source-cache --output container-source-assets
-(cd container-source-assets &&
-  sha256sum -c tandoor-bring-sync-0.2.0-beta.1-container-sources.SHA256SUMS)
-```
+## Later releases
 
-If the CLI identity lacks Actions access, download the two named artifacts in
-the GitHub run UI and pass the ZIP paths directly. Keep each variant's original
-manifest. For the existing beta.1 tag, release owners can upload the verified
-parts, checksums and distribution instructions as assets after approval.
-[GitHub limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas) require each release asset to be less than 2 GiB. The generator caps
-each part at 1.8 billion bytes.
+The existing authorized release workflow uses the corresponding-source
+preparation job after testing native images. For beta.1 it uses the original
+audited artifacts. Later versions use their tested native artifacts from the
+same run. The job emits source assets and the final OCI archive before the
+protected publisher. For an already public target the workflow checks the
+exact Release asset hashes before any registry login. For private
+commissioning, verify the release assets before changing visibility.
 
-## Prepare a later release
+Routine releases reuse the reviewed component pins. The generator automatically
+reads every layer, checks Debian `.dsc` files and deduplicates common inputs.
+A change in CPython, bootstrap wheels, wheel hashes or a native SBOM stops
+preparation with the reason. Run the same preparation command with
+`--inventory-only --tested-identity --revision <sha> --version <version>` on
+the new native artifacts to compare observed inputs with the lock. Review only
+the changed components, their corresponding sources and notices, and update
+the reviewed pins. Debian source and Rust registry versions are resolved and
+verified from the shipped metadata and lockfiles. The source generator caps
+each asset at 1.8 billion bytes, below GitHub's 2 GiB limit.
 
-1. Retain the tested OCI archives per architecture, original source commit and
-   combined manifest. Keep the release lock beside these instructions.
-2. Copy the prior release lock and update the version, commit and manifests.
-   The generator walks every referenced layer, verifies OCI digests, derives
-   Debian source versions from each package database (including Built-Using
-   fields), checks `.dsc` SHA-256 data and deduplicates common inputs. Review
-   only changed Python bootstrap contents, native wheel binaries and SBOMs, and supplemental
-   native pins before updating their lock entries. Run the same command with
-   `--inventory-only` and an empty output directory to write the observed
-   version and checksum fields for comparison. For a new base or native
-   dependency, record any newly bundled source, license and supplier build
-   inputs in the lock. A mismatch stops the build.
-3. Run the same command with the new lock and verify checksums. Retain the
-   generated parts with the matching binaries and record any license notice
-   attachment in the release notes.
-
-## Convey the notices with the image
-
-The beta.1 image already contains the bridge license, the original wheel
-notices and Debian notices. The separate notices set adds, among other items,
-the upstream yyjson copyright and license that accompany its compiled code, the
-static libffi notice, and notices for OpenSSL, Rust crates and pip vendor code.
-The source archive alone cannot make these accompany an independent registry
-pull. For a direct public GHCR pull, include this notice set and both language
-documents in a single additional OCI layer. Review
-[the notice-only Dockerfile](container-notices.Dockerfile). The original
-beta.1 OCI archives can still be distributed as part of a download that
-conveys the notices with them and offers the matching source next to that
-download.
-
-To prepare a notice-only candidate, use an immutable base reference for the
-audited multiarch digest. From a directory containing the verified, extracted
-`container-sources/`, create a build context containing only the notices and documents.
-
-```sh
-BASE_IMAGE=ghcr.io/mrhydesevilbrother/tandoor-bring-sync@sha256:7280d0a3f2259d46c7c6201e195c000563ef06cc030a489478eb947a7d395149
-mkdir notice-context
-cp -R container-sources/notices notice-context/
-cp container-sources/CONTAINER_DISTRIBUTION*.md container-sources/container-notices.Dockerfile notice-context/
-docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg "BASE_IMAGE=$BASE_IMAGE" --provenance=false --sbom=false \
-  --file notice-context/container-notices.Dockerfile \
-  --output type=oci,dest=beta.1-with-notices.oci.tar notice-context
-```
-
-The example requires pull access to the staged original digest. Inspect the resulting native manifests
-and check that the only new filesystem content is under
-`/usr/share/doc/tandoor-bring-sync-container/`. Record the original and new
-digests together and publish the approved candidate under a new image
-reference. Keep the original beta.1 tag and any previously published immutable
-image references.
+For an offline beta.1 preparation, download both original native artifacts,
+use Git to create an uncompressed archive of the audited source revision and
+run `scripts/prepare_container_distribution.py` with the two TARs, app archive
+and `docs/container-sources-beta.1.json`. Python 3.11 or newer, Git, curl and
+HTTPS access to the named upstream sources are required. The exact Windows
+command is in the German instructions.
