@@ -2,12 +2,13 @@
 
 [English](CONTAINER_DISTRIBUTION.md)
 
-Die öffentliche Compose-Installation lädt das Image anonym aus GHCR. Der
-Versions-Tag `v0.2.0-beta.1` ist für das endgültige Image mit Lizenzhinweisen
-vorgesehen. Die Git-Referenz und alle auditierten Laufzeit-Layer bleiben
-erhalten. Jede Architektur erhält denselben zusätzlichen Layer unter
-`/usr/share/doc/tandoor-bring-sync-container/`. Der bestehende Compose-Aufruf
-braucht keine Änderung.
+Bei einer öffentlichen Compose-Installation kannst du das Image ohne
+Anmeldung aus GHCR laden. Der Versions-Tag `v0.2.0-beta.1` verweist auf das
+fertige Image mit den Lizenzhinweisen. Die Git-Referenz und die geprüften
+Laufzeit-Layer bleiben erhalten. Für beide Architekturen enthält derselbe
+zusätzliche Layer die Hinweise unter
+`/usr/share/doc/tandoor-bring-sync-container/`. Siehe auch
+[Einführung von `latest`](GHCR.de.md#den-öffentlichen-tag-latest-einführen).
 
 ## Artefakte mit PowerShell herunterladen
 

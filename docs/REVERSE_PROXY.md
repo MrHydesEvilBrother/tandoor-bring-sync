@@ -66,11 +66,16 @@ location ^~ /bring-sync/ {
 
 ## Caddy on the Docker host
 
-Merge these directives into the existing Tandoor site block. Keep your Tandoor
-upstream in its catch-all `handle` block. `handle_path` strips the prefix. Use
-`BRIDGE_PORT` if it differs from 8080. Validate the edited Caddyfile before reloading.
+Inside the existing Tandoor HTTPS site block, add the redirect and
+`handle_path` below. If Tandoor currently uses a bare `reverse_proxy` directive
+for all requests, wrap that existing directive in a catch-all `handle { … }`
+block in the same site. Keep your existing Tandoor upstream address and settings.
 
-### Caddy
+`handle_path` strips `/bring-sync` before forwarding to the bridge. Use the
+loopback host port from [`BRIDGE_PORT`](INSTALL.md#check-the-host-port) in the
+bridge's `reverse_proxy` directive. Run
+`caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` (adjust the
+config path as needed), then reload your running Caddy service.
 
 ```caddyfile
 redir /bring-sync /bring-sync/ 308

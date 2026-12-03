@@ -6,7 +6,7 @@ Neuinstallationen mit dem aktuellen Code verwenden Speicherformat 6. Die private
 
 ## Voraussetzungen
 
-- Laufendes Tandoor auf einer eigenen HTTPS-Adresse ohne Pfad, mit Reverse Proxy.
+- Eine laufende Tandoor-Installation mit Reverse Proxy und einer eigenen HTTPS-Adresse ohne Pfad.
 - Docker mit Compose v2 oder Portainer (Docker Standalone).
 - Verfügbarer GHCR-Image-Tag. Öffentliche Images lassen sich anonym abrufen. Ein GitHub-Quellcode-Release enthält nicht automatisch ein Image. [Verfügbare Tags](GHCR.de.md#tags-and-availability)
 
@@ -19,7 +19,13 @@ Wähle **eine** Compose-Datei und lade [`.env.example`](../.env.example) als `.e
 | Traefik mit Docker-Provider | [`compose-traefik.yaml`](../compose-traefik.yaml) |
 | Andere Reverse Proxys | [`docker-compose.yml`](../docker-compose.yml) |
 
-Beide Dateien funktionieren mit Compose und Portainer. Die allgemeine Variante bindet den Backend-Port an die Loopback-Adresse des Hosts. Nutze für nginx oder Caddy in Docker ein [gemeinsames Netzwerk](REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker). Tandoor und die Schnittstelle müssen unter derselben HTTPS-Adresse erreichbar sein; der Proxy entfernt das Präfix `/bring-sync` genau einmal. [Proxy-Konfiguration](REVERSE_PROXY.de.md)
+Du kannst beide Dateien mit Compose oder Portainer verwenden. Die allgemeine
+Datei bindet den Backend-Port an die Loopback-Adresse des Hosts. Läuft nginx
+oder Caddy selbst in Docker, verwende ein
+[gemeinsames Netzwerk](REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker).
+Tandoor und die Bridge teilen sich dieselbe HTTPS-Adresse. Der Reverse Proxy
+entfernt das Präfix `/bring-sync` genau einmal.
+[Proxy-Konfiguration](REVERSE_PROXY.de.md)
 
 Bearbeite vor dem Start die `.env`:
 
@@ -27,7 +33,7 @@ Bearbeite vor dem Start die `.env`:
 | --- | --- |
 | `TANDOOR_URL` | Öffentliche Tandoor-HTTPS-Adresse, z. B. `https://tandoor.example.invalid` (ohne Pfad oder abschließenden Schrägstrich). |
 | `TANDOOR_INSTANCE_ID` | Zufällige UUIDv4, die einmalig der geprüften Tandoor-Installation zugeordnet wird. |
-| `IMAGE_TAG` | Genauer verfügbarer GHCR-Tag. |
+| `IMAGE_TAG` | Pflichtangabe. Wähle einen verfügbaren GHCR-Tag, etwa `v0.2.0-beta.1` oder nach der Freigabe `latest`. |
 | `PUBLIC_PATH` | Standard: `/bring-sync`. |
 | `TANDOOR_SESSION_COOKIE` | Standard: `sessionid`; muss zu Tandoor passen. |
 | `BRIDGE_PORT` | Nur allgemeine Compose-Datei; Standard: `8080` an der Loopback-Adresse des Hosts. |
@@ -37,6 +43,24 @@ Bearbeite vor dem Start die `.env`:
 | `TRAEFIK_ROUTER_PRIORITY` | Nur Traefik; anpassen, wenn die allgemeine Tandoor-Route Vorrang hat. |
 
 Passe bei einem abweichenden Pfad auch die Proxy-Route und das zu entfernende Präfix an. Siehe [Proxy-Konfiguration](REVERSE_PROXY.de.md).
+
+### Host-Port prüfen
+
+Wenn du `docker-compose.yml` mit einem Reverse Proxy direkt auf dem Docker-Host
+verwendest, prüfe dort vor dem Start, ob der Port frei ist. Unter Linux geht
+das beispielsweise so:
+
+```sh
+sudo ss -ltn 'sport = :8080'
+docker ps --filter publish=8080
+```
+
+Zeigt einer der Befehle einen Listener oder eine Portfreigabe an, wähle einen
+anderen Port und prüfe ihn auf dieselbe Weise. Setze zum Beispiel
+`BRIDGE_PORT=8088` in `.env` oder in den Portainer-Stack-Variablen und trage im
+Reverse Proxy `127.0.0.1:8088` als Ziel ein. Lass die Bindung an die Loopback-Adresse
+bestehen. Im Container hört die Bridge weiterhin auf Port 8080. Traefik und
+Proxys im gemeinsamen Docker-Netzwerk nutzen diesen internen Port direkt.
 
 ### Vorhandenes Traefik-Netzwerk ermitteln
 
@@ -171,6 +195,10 @@ docker compose config --quiet &&
 
 Sobald die Proxy-Route eingerichtet und der Container gesund ist, melde dich bei Tandoor an und öffne `/bring-sync/` auf derselben HTTPS-Adresse. Folge der [Benutzeranleitung](USER_GUIDE.de.md) und beginne mit Testlisten. Gib Tandoor-API-Tokens und Bring!-Zugangsdaten nur im angemeldeten Einrichtungsassistenten ein.
 
-Behalte bei Updates den Compose-Projekt- bzw. Portainer-Stack-Namen und das Volume `bridge_data` bei. Stoppe die Schnittstelle und sichere das gesamte Volume, bevor du einen neuen Tag abrufst.
+Behalte bei Updates den Compose-Projekt- bzw. Portainer-Stack-Namen und das Volume `bridge_data` bei. Stoppe vor dem Update die Bridge und sichere das gesamte Volume. Mit einem
+festen Tag legst du die Version fest und kannst Updates und Rollbacks gezielt
+planen. `latest` folgt dem neuesten freigegebenen öffentlichen Release,
+einschließlich Betas. Lade das gewählte Image und stelle den Container erneut
+bereit, damit das Update tatsächlich läuft.
 
 [Updates und Rollback](MAINTENANCE.de.md) · [Fehlersuche](TROUBLESHOOTING.de.md) · [Optionale Quellcode-Builds](DEVELOPMENT.de.md#optional-source-builds)

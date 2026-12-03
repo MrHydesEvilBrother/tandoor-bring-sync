@@ -19,7 +19,7 @@ function fixture(changes={}) {
     repoCreated:repositoryCreated,
     ...changes};
   const context={repo,eventName:'workflow_dispatch',ref:'refs/heads/main',sha,actor:'synthetic-owner',payload:{repository:{id:repositoryId}}};
-  const inputs={mode:'private-test',sha,release_tag:'',authorization:'publish-private-test',create_alias:false,
+  const inputs={mode:'private-test',sha,release_tag:'',authorization:'publish-private-test',
     verified_package_id: String(packageId)};
   const gates={privateTest:'true',release:'true',packageId:String(packageId),repositoryId:String(repositoryId)};
   const github={rest:{
@@ -67,7 +67,7 @@ function packageResponses(...responses) {
 }
 (async()=>{
   const f=fixture(), initial=await f.run();
-  assert.equal(initial.tag,'dev-'+sha);assert.equal(initial.channel,'');assert.equal(initial.image,policy.IMAGE);
+  assert.equal(initial.tag,'dev-'+sha);assert.equal(initial.image,policy.IMAGE);
   assert.equal(initial.packageId, packageId);
   for(const change of [{eventName:'push'},{eventName:'pull_request'},{eventName:'release'},
       {ref:'refs/heads/feature'},{repo:{owner:'foreign',repo:'fork'}}]) {
@@ -79,7 +79,7 @@ function packageResponses(...responses) {
     await assert.rejects(f.run({gates: {...f.gates, privateTest}}), /Private-test gate\/authorization required/);
   }
   for(const inputs of [{sha:'main'},{sha:'abc; bad'},{authorization:''},{release_tag:'v0.2.0-beta.1'},
-      {create_alias:true},{mode:'public'}]) await assert.rejects(f.run({inputs:{...f.inputs,...inputs}}));
+      {mode:'public'}]) await assert.rejects(f.run({inputs:{...f.inputs,...inputs}}));
   for (const badId of [undefined, '', '0', packageId, '01', ' 42', '9007199254740992']) {
     await assert.rejects(f.run({gates:{...f.gates,packageId:badId}}), /verified target GHCR package ID/);
     await assert.rejects(f.run({gates:{...f.gates,repositoryId:badId}}), /verified target repository ID/);
@@ -91,10 +91,10 @@ function packageResponses(...responses) {
   await assert.rejects(fixture({manifestVersion:'0.0.0'}).run(), /Source version, release manifest and OCI version must agree/);
   await assert.rejects(fixture({repoCreated:'2026-11-10T00:00:00Z'}).run(), /Repository identity, creation date/);
   const release=fixture({package:'private'});
-  release.inputs={...release.inputs,mode:'release',authorization:'publish-private-release',release_tag:'v0.2.0-beta.1',create_alias:true};
+  release.inputs={...release.inputs,mode:'release',authorization:'publish-private-release',release_tag:'v0.2.0-beta.1'};
   // run's lexical inputs are intentionally replaced explicitly below.
   const runRelease=(target=release)=>policy({github:target.github,context:target.context,inputs:release.inputs,gates:target.gates});
-  assert.equal((await runRelease()).channel,'beta');
+  assert.equal((await runRelease()).visibility,'private');
   await assert.rejects(runRelease({...release,gates:{...release.gates, release: undefined}}), /Private release gate/);
   for(const changes of [{tag:'b'.repeat(40)},{draft:true},{prerelease:false},{merged:false},{bot:123},
       {package:'public'},{private:false},{ci:false}]) await assert.rejects(runRelease(fixture(changes)));
@@ -104,6 +104,7 @@ function packageResponses(...responses) {
   await assert.rejects(policy({...publicRelease,inputs:publicInputs}), /separate release approval/);
   const publicPlan=await policy({...publicRelease,inputs:publicInputs,gates:publicGates});
   assert.equal(publicPlan.visibility,'public');
+  assert.equal(publicPlan.tag,'v0.2.0-beta.1');
   assert.equal(publicPlan.environment,'ghcr-public-publication');
   assert.equal(publicPlan.packageId,packageId);
   assert.equal(publicPlan.repositoryId,repositoryId);
@@ -111,8 +112,10 @@ function packageResponses(...responses) {
   await assert.rejects(policy({...release,inputs:publicInputs,gates:publicGates}), /Repository identity, creation date or visibility/);
   await assert.rejects(policy({...fixture({package:'absent',private:false}),inputs:publicInputs,gates:publicGates}), /HTTP 404/);
   await assert.rejects(policy({...publicRelease,inputs:{...publicInputs,mode:'private-test'},gates:publicGates}));
-  const stable=fixture({version:'1.0.0',prerelease:false,package:'private'});
-  assert.equal((await policy({...stable,inputs:{...release.inputs,release_tag:'v1.0.0'}})).channel,'latest');
+  const stable=fixture({version:'1.0.0',prerelease:false,package:'public',private:false});
+  const stablePlan=await policy({...stable,inputs:{...publicInputs,release_tag:'v1.0.0'},gates:publicGates});
+  assert.equal(stablePlan.visibility,'public');
+  assert.equal(stablePlan.tag,'v1.0.0');
   for(const v of ['v1.0.0','1.0.0-rc.1','1.0.0+meta','01.0.0','1.0.0-beta.01']) assert.throws(()=>policy.version(v));
 
   const missingAssociation = 'GHCR package repository association requires both the target repository ID and full name';
@@ -193,6 +196,7 @@ function packageResponses(...responses) {
   assert.equal(initial.environment,'ghcr-private-publication');
   assert.equal(initial.visibility,'private');
   assert.equal(workflow.on.workflow_dispatch.inputs.visibility.default,'private');
+  assert.equal(workflow.on.workflow_dispatch.inputs.create_alias, undefined);
   assert.equal(workflow.on.workflow_dispatch.inputs.verified_package_id.type, 'string');
   assert.equal(workflow.on.workflow_dispatch.inputs.verified_package_id.default, undefined);
   assert(workflow.jobs.publish.steps.some(s=>s.name==='Revalidate authorization after build and environment approval'));
@@ -221,7 +225,8 @@ function packageResponses(...responses) {
   const writer = publishSteps.findIndex(s=>s.env?.GHCR_TOKEN);
   assert(publishSteps.indexOf(verification[0]) < writer && writer < publishSteps.indexOf(verification[1]));
   const sourceGate = publishSteps.find(step => step.name === 'Verify the public release offers the matching source assets');
-  assert.equal(sourceGate.if, "inputs.visibility == 'public'");
+  assert.equal(sourceGate.if, "fromJSON(needs.authorize.outputs.plan).visibility == 'public'");
+  assert(publishSteps[writer].run.includes("'--visibility',p['visibility']"));
   assert(publishSteps.indexOf(verification[0]) < publishSteps.indexOf(sourceGate) && publishSteps.indexOf(sourceGate) < writer);
   const checkPublicSources = new AsyncFunction('github','context','require','process',sourceGate.with.script);
   const expectedAsset = {name:'corresponding-source.tar',size:1024,sha256:'sha256:'+'1'.repeat(64)};

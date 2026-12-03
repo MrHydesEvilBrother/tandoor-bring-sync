@@ -2,10 +2,10 @@
 
 [English](INDEX.md) · **Deutsch**
 
-Beginne mit Installation und Benutzeranleitung. Die Betriebsreferenzen helfen
-beim Betrieb, bei Updates und bei der Wiederherstellung. Entwicklungsreferenzen
-beschreiben interne Abläufe und Veröffentlichungen. Jede gepflegte Seite hat
-eine vollständige englische und deutsche Fassung.
+Für den Einstieg findest du hier die Installation und die Benutzeranleitung.
+Die Hinweise zum Betrieb erklären Updates, Sicherung und Wiederherstellung.
+Unter Entwicklung findest du die internen Abläufe und den Release-Prozess.
+Die Dokumentation gibt es auf Deutsch und Englisch.
 
 | Zielgruppe | Thema | English | Deutsch |
 | --- | --- | --- | --- |

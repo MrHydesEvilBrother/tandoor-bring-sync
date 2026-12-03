@@ -7,9 +7,10 @@ der [GHCR-Referenz](GHCR.de.md).
 
 `selfservice/VERSION` ist die maßgebliche Anwendungsversion. Python-Metadaten,
 `python -m selfservice.version` und die Fußzeile lesen sie aus dem Paket.
-Git-Zugriff und Umgebungsüberschreibung sind im Betrieb unnötig. Release
-Please aktualisiert das OCI-Label als Kopie. `tests/test_version.py` prüft
-es gegen die Quelle. Das Manifest erfasst Automatisierungszustand.
+Im laufenden Betrieb braucht die Bridge dafür weder Git noch eine
+Umgebungsvariable. Release Please übernimmt die Version ins OCI-Label.
+`tests/test_version.py` prüft, dass beide Werte übereinstimmen. Das Manifest
+hält den Stand der Release-Automatisierung fest.
 Ändere die Fußzeile nicht separat. Veröffentlichte Quellcode-Versionen
 und Vorabstatus stehen unter [GitHub Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases).
 Die aktuelle Richtlinie erstellt Betas für Praxistests.

@@ -184,7 +184,7 @@ class MappingReviewTests(unittest.IsolatedAsyncioTestCase):
         draft = await self.start()
         self.assertEqual(draft['evidence']['reasons'],['bring_missing'])
         self.assertTrue(draft['evidence']['eligible'])
-        for language, words in [('de',('Zuordnung abschließen','Zuletzt bekannter Tandoor-Zustand')),('en',('Resolve mapping','Last known Tandoor state'))]:
+        for language, words in [('de',('Zuordnung abschließen','Letzter bekannter Stand in Tandoor')),('en',('Resolve mapping','Last known Tandoor state'))]:
             body = await self.get(language=language)
             for word in words: self.assertIn(word,body)
             self.assertNotIn('private-tandoor-token',body)

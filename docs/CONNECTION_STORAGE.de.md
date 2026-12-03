@@ -9,7 +9,7 @@ Technische Referenz zu [Vault](../selfservice/vault.py) und
 ## Speicherversion 6
 
 SQLite verwendet Speicherversion **6** und verschlüsselte
-Verbindungsdokumente Schema **2**. Beide sind unabhängig von der
+Verbindungsdokumente nach Schema **2**. Beide sind unabhängig von der
 Anwendungsversion. `profiles.sqlite3` enthält Verbindungen, Reservierungen
 und Vorgänge. `vault.key` (Modus 0600) enthält den originalen Fernet-Schlüssel.
 [Eigentumsprotokoll und alte Sperren](OWNERSHIP.de.md)
@@ -176,8 +176,7 @@ Verbindungen. [Schreibinventar](WRITER_COORDINATION.de.md)
 
 ### Geprüfter Ziel- oder Kontonachfolger
 
-Der Wechsel erhält Tandoor-Origin, Token, Quellen und Umfang. Die schreibfreie
-Prüfung umfasst beide Listen, vollständige offene und gekaufte Ansichten,
+Der Wechsel erhält Tandoor-Origin, Token, Quellen und Umfang. Die Vorschau prüft mit Lesezugriff beide Listen, vollständige offene und gekaufte Ansichten,
 Quellenrechte und konkurrierende Reservierungen. Sie ist sitzungsgebunden,
 einmalig und fünf Minuten gültig. Geänderte Daten, ungültige Sitzung, Lesefehler
 oder Neustart verlangen neue Prüfung. Bekannte ungleiche Nachfolger-UUIDs

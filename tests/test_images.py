@@ -66,8 +66,8 @@ class ImageTests(unittest.TestCase):
         self.paths, self.archive, self.raw = fixture(self.temp.name)
         self.registry = FakeRegistry(self.raw, '0.2.0-beta.7')
 
-    def send(self, version='0.2.0-beta.7', tag='v0.2.0-beta.7', **kwargs):
-        return publish(self.archive, SHA, version, tag, registry=self.registry, **kwargs)
+    def send(self, version='0.2.0-beta.7', tag='v0.2.0-beta.7', *, visibility='private'):
+        return publish(self.archive, SHA, version, tag, visibility=visibility, registry=self.registry)
 
     def test_bundle_preserves_both_tested_platforms_and_is_deterministic(self):
         blobs, index = inspect([self.archive], SHA, '0.2.0-beta.7', ['amd64', 'arm64'])
@@ -106,19 +106,19 @@ class ImageTests(unittest.TestCase):
     def test_dev_tags_are_exact_and_never_make_aliases(self):
         self.send(tag='dev-' + SHA)
         self.assertEqual(self.registry.writes, [IMAGE + ':dev-' + SHA])
-        with self.assertRaises(ValueError): self.send(tag='dev-' + SHA, create_alias=True)
+        with self.assertRaises(ValueError): self.send(tag='dev-' + SHA, visibility='public')
         for tag in ('latest','beta','dev-short','v1.0.0'):
             with self.assertRaises(ValueError): self.send(tag=tag)
 
     def test_immutable_version_existing_different_content_never_overwrites(self):
         self.registry.refs[IMAGE + ':v0.2.0-beta.7'] = b'different manifest'
-        with self.assertRaises(ValueError): self.send(create_alias=True)
+        with self.assertRaises(ValueError): self.send(visibility='public')
         self.assertEqual(self.registry.writes, [])
 
     def test_identical_rerun_and_resume_after_version_commit_do_not_republish_version(self):
-        self.send(); self.send(create_alias=True); self.send(create_alias=True)
-        self.assertEqual(self.registry.writes, [IMAGE + ':v0.2.0-beta.7', IMAGE + ':beta'])
-        self.assertEqual(self.registry.raw(IMAGE + ':beta'), self.raw)
+        self.send(); self.send(visibility='public'); self.send(visibility='public')
+        self.assertEqual(self.registry.writes, [IMAGE + ':v0.2.0-beta.7', IMAGE + ':latest'])
+        self.assertEqual(self.registry.raw(IMAGE + ':latest'), self.raw)
 
     def test_lost_version_response_recovers_by_observation_without_overwriting(self):
         copy = self.registry.copy
@@ -126,36 +126,48 @@ class ImageTests(unittest.TestCase):
             copy(source, destination)
             raise RuntimeError('Synthetic response lost after registry commit')
         self.registry.copy = lost
-        with self.assertRaises(RuntimeError): self.send(create_alias=True)
+        with self.assertRaises(RuntimeError): self.send(visibility='public')
         self.registry.copy = copy
-        self.send(create_alias=True)
-        self.assertEqual(self.registry.writes, [IMAGE + ':v0.2.0-beta.7', IMAGE + ':beta'])
+        self.send(visibility='public')
+        self.assertEqual(self.registry.writes, [IMAGE + ':v0.2.0-beta.7', IMAGE + ':latest'])
 
-    def test_beta_never_creates_latest_and_stable_never_creates_beta(self):
-        self.send(create_alias=True)
-        self.assertNotIn(IMAGE + ':latest', self.registry.refs)
-        _, archive, raw = fixture(self.temp.name, '1.0.0')
-        registry=FakeRegistry(raw, '1.0.0')
-        publish(archive, SHA, '1.0.0', 'v1.0.0', create_alias=True, registry=registry)
-        self.assertEqual(set(registry.refs), {IMAGE + ':v1.0.0', IMAGE + ':latest'})
+    def test_public_beta_and_stable_share_latest_in_release_order(self):
+        self.send(visibility='public')
+        self.assertEqual(self.registry.raw(IMAGE + ':latest'), self.raw)
+        for version in ('0.2.0', '0.2.1-beta.1'):
+            _, archive, raw = fixture(self.temp.name, version)
+            self.registry.raw_candidate = raw
+            self.registry.candidate_version = version
+            publish(archive, SHA, version, 'v' + version, visibility='public', registry=self.registry)
+            self.assertEqual(self.registry.raw(IMAGE + ':latest'), raw)
+        self.assertEqual(self.registry.writes, [IMAGE + ':' + tag for tag in (
+            'v0.2.0-beta.7', 'latest', 'v0.2.0', 'latest', 'v0.2.1-beta.1', 'latest')])
+        self.assertLess(version_key('0.2.0-beta.9'), version_key('0.2.0-beta.10'))
+        self.assertLess(version_key('0.2.0-beta.10'), version_key('0.2.0'))
+
+    def test_private_release_never_reads_or_moves_latest(self):
+        self.registry.refs[IMAGE + ':latest'] = b'public digest'
+        self.send()
+        self.assertEqual(self.registry.writes, [IMAGE + ':v0.2.0-beta.7'])
+        self.assertEqual(self.registry.raw(IMAGE + ':latest'), b'public digest')
 
     def test_alias_not_created_for_old_version_and_existing_alias_never_moves_backwards(self):
         future = b'newer reviewed manifest'
         self.registry.refs[IMAGE + ':v0.2.0-beta.8'] = future
-        with self.assertRaises(ValueError): self.send(create_alias=True)
+        with self.assertRaises(ValueError): self.send(visibility='public')
         self.assertEqual(self.registry.writes, [])
-        self.registry.refs[IMAGE + ':beta'] = future
-        self.registry.versions[IMAGE + ':beta'] = '0.2.0-beta.8'
-        self.send()
-        self.assertEqual(self.registry.raw(IMAGE + ':beta'), future)
+        self.registry.refs[IMAGE + ':latest'] = future
+        self.registry.versions[IMAGE + ':latest'] = '0.2.0-beta.8'
+        self.send(visibility='public')
+        self.assertEqual(self.registry.raw(IMAGE + ':latest'), future)
         self.assertEqual(self.registry.writes, [IMAGE + ':v0.2.0-beta.7'])
 
-    def test_existing_alias_advances_even_if_creation_was_not_requested(self):
-        self.registry.refs[IMAGE + ':v0.2.0-beta.6'] = b'old'
-        self.registry.refs[IMAGE + ':beta'] = b'old'
-        self.registry.versions[IMAGE + ':beta'] = '0.2.0-beta.6'
-        self.send()
-        self.assertEqual(self.registry.writes[-1], IMAGE + ':beta')
+    def test_existing_alias_must_resolve_to_an_immutable_version(self):
+        self.registry.refs[IMAGE + ':latest'] = b'unknown manifest'
+        self.registry.versions[IMAGE + ':latest'] = '0.2.0-beta.6'
+        with self.assertRaisesRegex(ValueError, 'Latest is not an exact published version'):
+            self.send(visibility='public')
+        self.assertEqual(self.registry.writes, [])
 
     def test_unknown_registry_reads_and_racing_tags_fail_closed(self):
         def unavailable(_): raise RuntimeError('Unknown registry response')
@@ -235,7 +247,10 @@ class ComposePolicyTests(unittest.TestCase):
         self.assertEqual(labels['traefik.http.routers.tandoor-bring.middlewares'],'tandoor-bring-strip')
         self.assertEqual(labels['traefik.http.middlewares.tandoor-bring-strip.stripprefix.prefixes'],'/bring-sync')
         self.assertEqual(labels['traefik.http.services.tandoor-bring.loadbalancer.server.port'],'8080')
+        for tag in ('latest', 'v0.2.0-beta.1'):
+            env['IMAGE_TAG'] = tag
+            for name in ('docker-compose.yml', 'compose-traefik.yaml'):
+                self.assertEqual(config(name)['services']['tandoor_bring']['image'], f'{IMAGE}:{tag}')
         env.pop('IMAGE_TAG')
-        rejected=subprocess.run(['docker','compose','--env-file','.env.example','config','--quiet'],cwd=root,env=env,capture_output=True)
-        self.assertNotEqual(rejected.returncode,0)
-        self.assertIn(b'Choose a published IMAGE_TAG',rejected.stderr)
+        self.assertEqual(config('docker-compose.yml')['services']['tandoor_bring']['image'],
+                         IMAGE + ':v0.2.0-beta.1')

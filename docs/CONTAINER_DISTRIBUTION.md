@@ -26,9 +26,9 @@ and uses no registry credentials, Docker or WSL.
 
 Use the [PowerShell instructions](CONTAINER_DISTRIBUTION.de.md#artefakte-mit-powershell-herunterladen)
 to download and verify both artifacts. The initial GHCR version tag
-`v0.2.0-beta.1` is intended for this final notice-bearing image. Preserve the
-Git tag and use the exact prepared archive for any separately approved
-commissioning. The ordinary Compose files continue to use that version tag.
+`v0.2.0-beta.1` points to the final notice-bearing image. Preserve the Git tag
+and use the exact prepared archive for any separately approved
+[initialization of `latest`](GHCR.md#roll-out-the-public-latest-tag).
 
 ## Corresponding source distribution
 

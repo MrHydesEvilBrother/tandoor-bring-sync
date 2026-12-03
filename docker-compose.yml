@@ -1,7 +1,7 @@
 # The HTTPS reverse proxy must route the Tandoor origin's /bring-sync/ here.
 services:
   tandoor_bring:
-    image: ghcr.io/mrhydesevilbrother/tandoor-bring-sync:${IMAGE_TAG:?Choose a published IMAGE_TAG; see docs/GHCR.md}
+    image: ghcr.io/mrhydesevilbrother/tandoor-bring-sync:${IMAGE_TAG}
     restart: unless-stopped
     init: true
     read_only: true

@@ -4,8 +4,8 @@
 
 Melde Sicherheitsprobleme vertraulich über
 [GitHub Private Vulnerability Reporting](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/security/advisories/new).
-Nenne einen minimalen Nachbau mit Testdaten, den betroffenen Commit, die
-Auswirkung und bereinigte Logs. Halte Zugangsdaten, Cookies und vollständige
+Beschreibe, wie sich das Problem mit möglichst wenigen Schritten und Testdaten
+nachstellen lässt. Gib den betroffenen Commit, die Auswirkungen und bereinigte Logs an. Halte Zugangsdaten, Cookies und vollständige
 Profile privat.
 
 <a name="authentication-and-storage"></a>
@@ -172,7 +172,7 @@ eintreten. Nachprüfung erkennt sichtbare Abweichungen und pausiert, kann die
 Änderung aber nicht verhindern oder umkehren. Verwende entbehrliche Listen
 für Praxistests. Die protokollierten Tests zertifizieren keine Live-Schreibvorgänge.
 
-Stoppe vor Updates die Brücke und sichere das ganze Volume samt Originalschlüssel,
+Stoppe vor Updates die Bridge und sichere das ganze Volume samt Originalschlüssel,
 Datenbank, Begleitdateien und passender Konfiguration. Notiere Revision und
 Image. Ältere Builds können offene Abgleichfreigaben ignorieren oder neue
 Metadaten ablehnen. Verwende das passende vollständige Backup von vor dem

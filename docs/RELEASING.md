@@ -1,4 +1,4 @@
-# Versioning, source releases, private GHCR images and updates
+# Versioning, source releases, GHCR images and updates
 
 **English** · [Deutsch](RELEASING.de.md)
 
@@ -50,7 +50,7 @@ VERSION, OCI label, manifest and changelog are updated together in release PRs.
 Check [open pull requests](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/pulls)
 for the Release Please PR and validate its current head.
 
-## Manually authorized private image publication
+## Manually authorized image publication
 
 The manually dispatched [GHCR procedure](GHCR.md) is authoritative for private
 tests, private release images, separately approved public release images, and

@@ -9,11 +9,11 @@
 Melde dich bei Tandoor an und öffne `/bring-sync/` auf derselben HTTPS-Adresse, zum Beispiel `https://tandoor.example.invalid/bring-sync/`. Verwende für die ersten Tests separate Einkaufslisten. Jeder Nutzer sieht nur seine eigenen Verbindungen.
 
 1. **Tandoor:** Erstelle unter `/settings/api` einen persönlichen API-Token mit Einkaufslisten-Rechten `read write` oder nutze den Link zu den API-Einstellungen im Assistenten. Der Assistent prüft dein Konto und liest die Listen, testet aber keine Schreibrechte.
-2. **Bring!:** Gib die E-Mail-Adresse aus deinem Bring!-Profil und dein Bring!-Passwort ein. Wenn du dich über Google, Apple oder Facebook anmeldest, folge der Anleitung zur Passwortvergabe im Assistenten. Deine gewohnte Bring!-Anmeldung bleibt unverändert. Verwende die genaue Profiladresse, gegebenenfalls auch eine Apple-Relay-Adresse. [Anmeldung im Detail](AUTHENTICATION_RESEARCH.de.md)
+2. **Bring!:** Gib die E-Mail-Adresse aus deinem Bring!-Profil und dein Bring!-Passwort ein. Wenn du dich über Google, Apple oder Facebook anmeldest, öffne oberhalb der Eingabefelder die Anleitung für deinen Anmeldedienst und lege ein eigenes Bring!-Passwort für dasselbe Konto fest. Deine gewohnte Bring!-Anmeldung bleibt unverändert. Verwende die genaue Profiladresse, gegebenenfalls auch eine Apple-Relay-Adresse. [Anmeldung im Detail](AUTHENTICATION_RESEARCH.de.md)
 3. **Listen und Umfang:** Wähle eine oder mehrere Tandoor-Listen, Einträge **Ohne Listenzuordnung** oder beides. Entscheide, ob nur deine eigenen oder alle für dich sichtbaren Artikel synchronisiert werden sollen. Wähle eine Bring!-Zielliste. Bei unklaren doppelten Listennamen benenne die Liste in Bring! um und lade die Auswahl neu.
 4. **Vorschau und Bestätigung:** Prüfe die ausgewählten Listen, den Umfang und die geplanten Ergänzungen. In der Vorschau werden noch keine Artikel verändert. Bestätige, um die Verbindung zu speichern. Haben sich Daten geändert, prüfe die aktualisierte Vorschau.
 
-Über die Sprachauswahl kannst du zwischen Deutsch und Englisch wechseln. Eine nicht abgeschlossene Einrichtung verfällt nach 60 Minuten oder einem Neustart der Schnittstelle. Deine Tandoor-Sitzung muss gültig bleiben. Wurde das Formular durch einen neueren Tab ersetzt, lade es neu. Änderungen der Zugangsdaten setzen spätere Auswahlen zurück.
+Über die Sprachauswahl kannst du zwischen Deutsch und Englisch wechseln. Der Einrichtungsentwurf läuft nach 60 Minuten ab. Auch ein Neustart der Bridge verwirft den Entwurf. Deine Tandoor-Sitzung muss gültig bleiben. Wurde das Formular durch einen neueren Tab ersetzt, lade es neu. Änderungen der Zugangsdaten setzen spätere Auswahlen zurück.
 
 <a name="was-funktioniert-bereits"></a>
 <a name="löschungen-und-grenzen"></a>
@@ -23,7 +23,7 @@ Melde dich bei Tandoor an und öffne `/bring-sync/` auf derselben HTTPS-Adresse,
 | Vorgang | Richtung und Grenzen |
 | --- | --- |
 | Neue offene Artikel sowie Änderungen an Name, Menge oder Einheit | Tandoor → Bring! |
-| Abhaken und wieder öffnen | In beide Richtungen bei verknüpften Artikeln |
+| Haken setzen oder entfernen | In beide Richtungen bei verknüpften Artikeln |
 | Neue Bring!-Artikel und Freitextänderungen | Bleiben in Bring! |
 | Automatisches Entfernen | Standardmäßig aus. Bring! → Tandoor bleibt immer deaktiviert. |
 
@@ -56,17 +56,17 @@ Unter **Meine Verbindungen** siehst du die Listen, den Status und die letzten Ak
 - **Weitere Verbindung hinzufügen:** Richte separate Listen mit gespeicherten oder neuen Zugangsdaten ein. Ein Abbruch verändert keine bestehenden Verbindungen.
 - **Tandoor-Quellen bearbeiten:** Ändere die Quelllisten. Zugangsdaten, Artikelumfang, Zielliste und Historie bleiben erhalten. Bereits verknüpfte Artikel aus abgewählten Quellen bleiben geschützt. Offene Konflikte oder unklare Änderungen können die Bearbeitung verhindern.
 - **Namen gespeicherter Listen laden:** Ersetze bei älteren Verbindungen angezeigte Listen-IDs durch die aktuellen Namen.
-- **Trennen prüfen:** Entferne die lokale Verbindung und ihre aktiven Zugangsdaten. Artikel in Tandoor und Bring! werden dadurch nicht gelöscht. Bei unklaren Änderungen ist eine zusätzliche Bestätigung erforderlich. Eine bereits laufende Anfrage kann noch abgeschlossen werden. Widerrufe nicht mehr benötigte Tandoor-Tokens bei Bedarf separat.
+- **Verbindung trennen und vorher prüfen:** Entferne die lokale Verbindung und ihre aktiven Zugangsdaten. Artikel in Tandoor und Bring! werden dadurch nicht gelöscht. Bei unklaren Änderungen ist eine zusätzliche Bestätigung erforderlich. Eine bereits laufende Anfrage kann noch abgeschlossen werden. Widerrufe nicht mehr benötigte Tandoor-Tokens bei Bedarf separat.
 
 Eine Bring!-Liste darf nur einer aktiven Verbindung zugeordnet sein, auch wenn mehrere Nutzer beteiligt sind. Überschneidungen bei Tandoor-Quellen können ebenfalls Konflikte auslösen. Kläre Warnungen, bevor du versuchst, dieselben Artikel erneut zu verbinden. [Technische Zuordnungsregeln](OWNERSHIP.de.md)
 
 ### Zugangsdaten für dieselbe Verbindung erneuern
 
 1. Öffne die Verbindung und wähle **Zugangsdaten erneuern**. Gib einen neuen Tandoor-API-Token, ein neues Bring!-Passwort oder beides ein. Lass die Bring!-E-Mail-Adresse frei, um das gespeicherte Login zu verwenden. Hat sich die Adresse desselben Kontos geändert, gib die aktuelle Adresse zusammen mit dem Passwort ein.
-2. Prüfe und bestätige die Vorschau innerhalb von fünf Minuten. Die Brücke prüft die angemeldete Tandoor-Benutzer-ID auf der gebundenen Installation, die authentifizierte Bring!-Konto-ID und den Zugriff auf die eingerichteten Listen. Die Vorschau prüft den Lesezugriff. Der Abgleich benötigt weiterhin die entsprechenden Schreibrechte bei den Diensten.
+2. Prüfe und bestätige die Vorschau innerhalb von fünf Minuten. Die Bridge prüft die angemeldete Tandoor-Benutzer-ID auf der gebundenen Installation, die authentifizierte Bring!-Konto-ID und den Zugriff auf die eingerichteten Listen. Die Vorschau prüft den Lesezugriff. Der Abgleich benötigt weiterhin die entsprechenden Schreibrechte bei den Diensten.
 3. Dieselbe Verbindung behält Artikel-IDs, Zuordnungen, Archive und offene Schreibvorgänge. Ein exakt sichtbares Ergebnis kann einen bestehenden Schreibvorgang nach der Erneuerung bestätigen. Unklare Ergebnisse bleiben gegen Wiederholung geschützt.
 
-Neue Verbindungen speichern die Bring!-Konto-ID bei der Einrichtung. Prüfe bei einer Altverbindung ohne gespeicherte Konto-ID das funktionierende Bring!-Login vor dem Passwortwechsel. Verwende dafür **Zugangsdaten erneuern** mit dem aktuellen Bring!-Passwort. Ist das bisherige Passwort bereits ungültig und wurde die Konto-ID nie gespeichert, kann die Brücke die Kontinuität des Kontos nicht bestätigen. Eine übereinstimmende E-Mail-Adresse und der Zugriff auf dieselbe geteilte Liste reichen als Nachweis nicht aus.
+Neue Verbindungen speichern die Bring!-Konto-ID bei der Einrichtung. Prüfe bei einer Altverbindung ohne gespeicherte Konto-ID das funktionierende Bring!-Login vor dem Passwortwechsel. Verwende dafür **Zugangsdaten erneuern** mit dem aktuellen Bring!-Passwort. Ist das bisherige Passwort bereits ungültig und wurde die Konto-ID nie gespeichert, kann die Bridge die Kontinuität des Kontos nicht bestätigen. Eine übereinstimmende E-Mail-Adresse und der Zugriff auf dieselbe geteilte Liste reichen als Nachweis nicht aus.
 
 Nach Erneuerung, Ersatz oder Trennung werden die dadurch außer Gebrauch genommenen Zugangsdaten aus den aktiven Verbindungsdatensätzen entfernt. Die für Zuständigkeit, Artikel-UUIDs, Zuordnungen, Archive und unklare Schreibvorgänge erforderliche Historie bleibt erhalten. Andere aktive Verbindungen können eigene Kopien derselben Zugangsdaten verwenden. Ältere Sicherungen und SQLite-Dateien können verschlüsselte Kopien enthalten. Widerrufe einen Tandoor-Token in Tandoor und ändere ein Bring!-Passwort in Bring!, wenn der alte Zugang unwirksam werden muss, etwa bei Verdacht auf Offenlegung. Prüfe vorher, welche anderen Verbindungen den Zugang verwenden. [Sicherung und Rollback](MAINTENANCE.de.md#sicherung-und-rollback)
 
@@ -82,11 +82,12 @@ Konflikte, unklare Änderungen, reservierte Ziellisten oder fehlender Zugriff au
 
 Eine Zuordnung verknüpft einen Tandoor-Artikel mit seinem Gegenstück in Bring!.
 Fehlt dieses Gegenstück, pausiert der Abgleich für den Artikel. Der Artikel
-bleibt in Tandoor, auch nach einem Neustart der Brücke. Änderst du Menge, Einheit
+bleibt in Tandoor, auch nach einem Neustart der Bridge. Änderst du Menge, Einheit
 oder Namen eines offenen Artikels in Tandoor, kann der Abgleich weiterlaufen.
-Beim Abhaken wird kein offener Bring!-Artikel erstellt. Erneutes Öffnen kann
-den Abgleich fortsetzen, sobald die Brücke den erledigten Zustand erfasst hat.
-Dazu musst du die Brücke nicht öffnen.
+Beim Abhaken entsteht kein offener Bring!-Artikel. Wenn die Bridge den
+Artikel als erledigt erfasst hat, kann der Abgleich weiterlaufen, sobald du
+den Haken wieder entfernst.
+Dazu musst du die Bridge nicht öffnen.
 
 **Zuordnung abschließen** bewahrt die ursprüngliche Zuordnung im verschlüsselten
 Archiv und lässt beide Einkaufslisten unverändert. Für archivierte Artikel
@@ -94,7 +95,7 @@ gelten dieselben Regeln zur automatischen Wiederaufnahme. Soll ein unveränderte
 archivierter Artikel wieder abgeglichen werden, öffne **Archivierte Zuordnungen**,
 wähle **Abgleich fortsetzen**, prüfe den geplanten Bring!-Artikel und bestätige.
 Der Artikel muss in Tandoor offen sein. Ein sichtbarer früherer Artikel, ein
-gleicher Name in Bring!, ein Eigentumskonflikt oder ein unklarer Schreibvorgang
+gleicher Name in Bring!, ein Konflikt mit einer bestehenden Reservierung oder ein unklarer Schreibvorgang
 kann das Hinzufügen verhindern.
 
 **Alle archivieren** prüft bis zu 20 Zuordnungen gemeinsam. Ist eine davon nicht sicher archivierbar, wird keine aus der Gruppe archiviert. Du kannst die Artikel stattdessen einzeln prüfen. Archivierte Artikel sind für sich genommen kein Fehler. [Technische Zuordnungsregeln und Grenzen](OWNERSHIP.de.md)
@@ -117,12 +118,12 @@ Bei Problemen mit der Einrichtung hilft die [Fehlersuche](TROUBLESHOOTING.de.md)
 | Abgelaufene oder ungültige unbenutzte Freigabe | Nutze **Unbenutzte Freigaben prüfen**, sofern angeboten. Prüfe alle noch freigabefähigen Entscheidungen erneut. |
 | Unklares Ergebnis oder Quarantäne | Nutze **Ursprüngliches Ergebnis prüfen**. Die Funktion liest beide Dienste und kann einen unterstützten Vorgang ohne Löschung nur bei Übereinstimmung mit dem gespeicherten Ergebnis abschließen. Sie sendet keine neue Änderung. |
 | Eigentumskonflikt oder überlappende Quellen | Prüfe deine Verbindungen und Quellenauswahl. Bitte bei geschützten oder fremden Zuordnungen den Administrator um Hilfe. |
-| Pausierter oder archivierter Artikel | Ändere oder öffne ihn erneut in Tandoor. Bei archivierten Artikeln kannst du auch **Abgleich fortsetzen** prüfen. |
+| Pausierter oder archivierter Artikel | Ändere den Artikel in Tandoor oder entferne dort den Haken. Bei archivierten Artikeln kannst du auch **Abgleich fortsetzen** prüfen. |
 | Anhaltender Fehler | Prüfe Zugriff und letzte Aktivitäten; siehe [Fehlersuche](TROUBLESHOOTING.de.md). |
 
 Prüfungen verfallen nach fünf Minuten und müssen bei geänderten Daten wiederholt werden. Wenn eine erneute Freigabe oder Wiederherstellung nicht mehr möglich ist, wende dich an deinen Administrator. Trennen oder Neueinrichtung klären keine ungewissen Änderungen und machen bereits erfolgte Änderungen nicht rückgängig. [Technische Wiederherstellungsreferenz](OWNERSHIP.de.md#recovery-and-uncertainty)
 
-Die Brücke bearbeitet jede Verbindung mit einem Zeit- und Anfragelimit. Bei
+Die Bridge bearbeitet jede Verbindung mit einem Zeit- und Anfragelimit. Bei
 einem langsamen Dienst oder einer großen Liste können Aufgaben auf spätere
 Durchläufe fallen. Für einen durch das Zeitlimit unterbrochenen Schreibvorgang
 gelten dieselben Wiederherstellungsregeln wie bei einer verlorenen Antwort.

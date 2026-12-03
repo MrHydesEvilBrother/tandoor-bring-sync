@@ -2,7 +2,7 @@
 # Configure the existing Traefik network and Tandoor origin in .env.
 services:
   tandoor_bring:
-    image: ghcr.io/mrhydesevilbrother/tandoor-bring-sync:${IMAGE_TAG:?Choose a published IMAGE_TAG; see docs/GHCR.md}
+    image: ghcr.io/mrhydesevilbrother/tandoor-bring-sync:${IMAGE_TAG}
     pull_policy: missing
     restart: unless-stopped
     init: true
