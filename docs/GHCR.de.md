@@ -92,6 +92,9 @@ schalten.
 
 ## Verteilung und Lizenzgrenzen
 
+Die [Anleitung zu Container-Quellen und Lizenzhinweisen](CONTAINER_DISTRIBUTION.de.md)
+beschreibt die passenden Release-Assets und die Weitergabe der Notices.
+
 Vor der Verteilung die exakten amd64- und arm64-Digests, Image-Inhalte,
 Schwachstellenscans und die Inventare der Abhängigkeiten und nativen
 Komponenten prüfen. Anwendungslizenz und

@@ -88,6 +88,9 @@ return to private visibility.
 
 ## Distribution/license boundary
 
+Use the [container source and notices guide](CONTAINER_DISTRIBUTION.md) to
+generate the matching source assets and convey the required notices.
+
 Review the exact amd64 and arm64 digests, image contents, vulnerability scan
 results and dependency and native component inventories before distribution.
 Retain the application license and [third-party notices](../THIRD_PARTY_NOTICES.md);
