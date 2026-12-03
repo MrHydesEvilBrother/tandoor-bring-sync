@@ -34,7 +34,9 @@ Die passenden Container-Quellen und Lizenzinformationen findest du unter [Releas
 
 Die Screenshots zeigen die Bridge mit synthetischen Testdaten.
 
-<img src="docs/screenshots/connection-status-de.png" alt="Verbindungsübersicht mit Quelllisten, Zielliste und erfolgreichem Abgleich" width="720">
+### Dark Mode
+
+<img src="docs/screenshots/connection-status-de.png" alt="Verbindungsübersicht im Dark Mode mit Quelllisten, Zielliste und erfolgreichem Abgleich" width="720">
 
 <details>
 <summary>Einrichtungsassistent mit Hilfe zur Bring!-Anmeldung</summary>
@@ -42,6 +44,10 @@ Die Screenshots zeigen die Bridge mit synthetischen Testdaten.
 <img src="docs/screenshots/setup-wizard-de.png" alt="Bring!-Einrichtung mit aufklappbaren Anleitungen für Google, Apple und Facebook oberhalb der Eingabefelder" width="720">
 
 </details>
+
+### Light Mode
+
+<img src="docs/screenshots/connection-status-de-light.png" alt="Verbindungsübersicht im Light Mode mit erfolgreichem Abgleich" width="720">
 
 ## Dokumentation
 

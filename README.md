@@ -31,7 +31,9 @@ Corresponding container sources and licensing information are available under [R
 
 Screenshots from the bridge with synthetic test data.
 
-<img src="docs/screenshots/connection-status-en.png" alt="Connection overview with source lists, destination, and successful sync status" width="720">
+### Dark mode
+
+<img src="docs/screenshots/connection-status-en.png" alt="Connection overview in dark mode with source lists, destination, and successful sync status" width="720">
 
 <details>
 <summary>Setup wizard and Bring! sign-in help</summary>
@@ -39,6 +41,10 @@ Screenshots from the bridge with synthetic test data.
 <img src="docs/screenshots/setup-wizard-en.png" alt="Bring! setup step with expandable Google, Apple, and Facebook guides above the credential fields" width="720">
 
 </details>
+
+### Light mode
+
+<img src="docs/screenshots/connection-status-en-light.png" alt="Connection overview in light mode with a successful sync status" width="720">
 
 ## Documentation
 
