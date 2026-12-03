@@ -454,7 +454,7 @@ def assemble(args, stage, reference=None):
             if not (member.isfile() or member.issym()):
                 raise ValueError(f'Unsupported application source entry: {path}')
             entry = tarfile.TarInfo(str(path))
-            entry.mode = member.mode
+            entry.mode = 0o755 if member.mode & 0o111 else 0o644
             entry.size = member.size
             entry.type = member.type
             entry.linkname = member.linkname

@@ -85,6 +85,9 @@ jobs:
             --amd64 artifacts/image-amd64/image.tar --arm64 artifacts/image-arm64/image.tar \
             --app-source "$RUNNER_TEMP/application.tar" \
             --release-lock docs/container-sources-beta.1.json --output distribution
+          if [ "$VERSION" = 0.2.0-beta.1 ]; then
+            cmp docs/container-beta.1-digests.json distribution/oci/container-distribution.json
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-oci
