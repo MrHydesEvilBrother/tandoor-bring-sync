@@ -26,6 +26,8 @@ oder Portainer und den HTTPS-Reverse-Proxy. Ein öffentlich verfügbares
 GHCR-Image lässt sich mit `docker-compose.yml` und `.env` anonym abrufen.
 GitHub-Quellcode-Releases und Container-Images erscheinen getrennt.
 
+Die zugehörigen Container-Quellen und Lizenzinformationen stehen unter [Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases) zur Verfügung.
+
 ## Dokumentation
 
 - [Brücke verwenden](docs/USER_GUIDE.de.md)
