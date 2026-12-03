@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0-beta.2](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/compare/v0.2.0-beta.1...v0.2.0-beta.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* improve beta installation and German localization ([#6](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/issues/6)) ([4aaf529](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/commit/4aaf5299df3a4145ad17d60ca7fc7f61ea848c58))
+
 ## 0.2.0-beta.1 (2026-12-02)
 
 
