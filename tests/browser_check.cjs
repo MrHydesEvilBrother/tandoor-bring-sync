@@ -159,6 +159,24 @@ const assert = require('assert/strict');
     await page.getByLabel('Bring!-E-Mail', { exact: true }).fill('demo@example.invalid');
     await page.getByLabel('Bring!-Passwort', { exact: true }).fill('mock-password');
     await click('Verbinden & Listen laden');
+    const householdHints = {
+      en: 'You may see lists for other households here. Choose your household’s list.',
+      de: 'Hier können auch Listen anderer Haushalte erscheinen. Wähle die Liste deines Haushalts.'
+    };
+    for (const language of ['en', 'de']) {
+      await setLanguage(language);
+      const sources = page.getByRole('group', { name: language === 'de' ? 'Tandoor-Quellen' : 'Tandoor sources' });
+      const hint = sources.locator('#source-household-hint');
+      assert.equal(await sources.getAttribute('aria-describedby'), 'source-household-hint');
+      assert.equal(await hint.innerText(), householdHints[language]);
+      for (const colorScheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme });
+        await page.setViewportSize({ width: 320, height: 900 });
+        assert(await hint.isVisible());
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Source hint overflows');
+      }
+    }
+    await page.emulateMedia({ colorScheme: null });
     await page.getByRole('checkbox', { name: 'Weekly meal plan', exact: true }).check();
     await page.getByLabel('Bring!-Einkaufsliste', { exact: true }).selectOption('weekly');
     await click('Weiter');

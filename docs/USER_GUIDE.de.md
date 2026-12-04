@@ -15,6 +15,12 @@ Melde dich bei Tandoor an und öffne `/bring-sync/` auf derselben HTTPS-Adresse,
 
 Über die Sprachauswahl kannst du zwischen Deutsch und Englisch wechseln. Der Einrichtungsentwurf läuft nach 60 Minuten ab. Auch ein Neustart der Bridge verwirft den Entwurf. Deine Tandoor-Sitzung muss gültig bleiben. Wurde das Formular durch einen neueren Tab ersetzt, lade es neu. Änderungen der Zugangsdaten setzen spätere Auswahlen zurück.
 
+### Mehrere Haushalte in einem Tandoor-Bereich
+
+Die Namen der Einkaufslisten sind für alle Mitglieder im Tandoor-Bereich sichtbar. Welche Einträge du siehst, hängt von deinem Haushalt und deinen weiteren Zugriffsrechten in Tandoor ab. Verwende pro Haushalt eine eigene benannte Quellliste in Tandoor und eine eigene Zielliste in Bring!, um Konflikte bei der Auswahl zu vermeiden. Die Listennamen bleiben im ganzen Bereich sichtbar, und Tandoor regelt weiterhin den Zugriff auf die Einträge. [TandoorRecipes/recipes#4986](https://github.com/TandoorRecipes/recipes/issues/4986)
+
+Die Bridge sperrt eine überlappende Quellenauswahl, sobald eine der Verbindungen alle sichtbaren Artikel abgleicht. Verschiedene Nutzer können dieselbe Tandoor-Liste auswählen, wenn beide nur ihre eigenen Artikel abgleichen und unterschiedliche Bring!-Ziellisten verwenden. Die bestehenden Prüfungen zur Zuordnung einzelner Artikel gelten weiterhin. [Technische Zuordnungsregeln](OWNERSHIP.de.md)
+
 <a name="was-funktioniert-bereits"></a>
 <a name="löschungen-und-grenzen"></a>
 

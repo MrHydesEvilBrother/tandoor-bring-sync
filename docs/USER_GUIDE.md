@@ -15,6 +15,12 @@ Sign in to Tandoor and open `/bring-sync/` on the same HTTPS site, for example `
 
 Use the language selector to switch between English and German. An unfinished setup expires after 60 minutes or a bridge restart. Keep your Tandoor session active; if a newer tab has replaced the form, reload it. Changing credentials clears later selections.
 
+### Multiple households in one Tandoor space
+
+Tandoor shows shopping list names to members across the space. The items you can see depend on your household and other Tandoor access permissions. Use a separate named Tandoor source list and a separate Bring! destination for each household to avoid selection conflicts. The names remain visible across the space and Tandoor still controls access to the items. [TandoorRecipes/recipes#4986](https://github.com/TandoorRecipes/recipes/issues/4986)
+
+The bridge blocks overlapping source selections if either connection syncs all visible items. Different users can select the same Tandoor list if both sync only their own items and use distinct Bring! destinations, subject to the existing item ownership checks. [Ownership reference](OWNERSHIP.md)
+
 ## What synchronizes
 
 | Operation | Direction and limits |

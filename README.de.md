@@ -21,14 +21,44 @@ für Tandoor → Bring! einschaltest, gelten zusätzliche Prüfungen und Grenzen
 Betreibe pro Datenvolume eine Instanz.
 [Benutzeranleitung](docs/USER_GUIDE.de.md)
 
-## Installation
+## Schnellstart
 
-Die [Installationsanleitung](docs/INSTALL.de.md) erklärt die Einrichtung mit
-Docker Compose oder Portainer und einem HTTPS-Reverse-Proxy. Mit
-`docker-compose.yml` und `.env` kannst du das öffentliche Image ohne Anmeldung
-aus GHCR laden. Quellcode-Releases und Container-Images erscheinen getrennt.
+1. Tandoor muss bereits unter einer eigenen HTTPS-Adresse ohne Pfad laufen.
+   Lade für Traefik mit Docker-Provider [`compose-traefik.yaml`](compose-traefik.yaml)
+   herunter. Für nginx oder Caddy nimm [`docker-compose.yml`](docker-compose.yml).
+   Speichere [`.env.example`](.env.example) im selben Ordner als `.env`.
+2. Setze `TANDOOR_URL` auf die öffentliche HTTPS-Adresse von Tandoor (ohne Pfad
+   und abschließenden Schrägstrich). Erzeuge einmalig eine UUIDv4 unter Linux mit
+   `cat /proc/sys/kernel/random/uuid` oder in PowerShell mit
+   `[guid]::NewGuid().ToString()`. Trage sie als `TANDOOR_INSTANCE_ID` ein und
+   bewahre sie zusammen mit der Konfiguration
+   und den zugehörigen Sicherungen auf. Mit `IMAGE_TAG=latest` lädst du das
+   neueste öffentliche Image aus GHCR. Das kann auch eine Beta sein.
+3. Leite `/bring-sync/` auf derselben HTTPS-Adresse an die Bridge weiter und
+   entferne das Präfix `/bring-sync` genau einmal. Leite die Header `Cookie` und
+   `Origin` unverändert weiter. Setze `TANDOOR_SESSION_COOKIE`, falls Tandoor
+   einen anderen Namen als `sessionid` verwendet. Das Cookie muss für
+   `/bring-sync/` gelten. Halte den Backend-Port von außen unzugänglich und
+   behalte `Referrer-Policy: same-origin` bei. [Proxy-Anforderungen](docs/REVERSE_PROXY.de.md)
+   - **Traefik:** Setze `TANDOOR_HOST` auf den Hostnamen und `TRAEFIK_NETWORK`
+     auf das vorhandene gemeinsame Docker-Netzwerk. Passe `TRAEFIK_ENTRYPOINT`
+     und `TRAEFIK_CERT_RESOLVER` an deine HTTPS-Konfiguration an. [Traefik-Konfiguration](docs/REVERSE_PROXY.de.md#traefik)
+   - **nginx oder Caddy:** Verwende auf dem Docker-Host `127.0.0.1:8080` oder den
+     mit `BRIDGE_PORT` festgelegten Loopback-Port. Läuft der Proxy selbst in
+     Docker, nutze ein gemeinsames, zugriffsbeschränktes Docker-Netzwerk.
+     [nginx](docs/REVERSE_PROXY.de.md#nginx-auf-dem-docker-host) · [Caddy](docs/REVERSE_PROXY.de.md#caddy-auf-dem-docker-host) · [Proxy in Docker](docs/REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker)
+4. **Compose:** Speichere die gewählte Datei als `docker-compose.yml` und führe
+   in diesem Ordner `docker compose pull && docker compose up -d` aus.
+   **Portainer:** Öffne in der Docker-Standalone-Umgebung **Stacks → Add stack → Upload**.
+   Lade die Compose-Datei hoch, importiere deine bearbeitete `.env` über
+   **Load variables from .env file** und starte den Stack.
+5. Melde dich bei Tandoor an und öffne `/bring-sync/` auf derselben Website.
+   Gib Tandoor-API-Tokens und Bring!-Zugangsdaten nur im angemeldeten
+   Einrichtungsassistenten ein.
 
-Die passenden Container-Quellen und Lizenzinformationen findest du unter [Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases) zur Verfügung.
+[Ausführliche Installation](docs/INSTALL.de.md) · [Feste Version installieren](docs/INSTALL.de.md#zwei-dateien-vorbereiten) · [Sicherung und Rollback](docs/MAINTENANCE.de.md#sicherung-und-rollback)
+
+Die passenden Container-Quellen und Lizenzinformationen findest du unter [Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases).
 
 ## Screenshots
 
