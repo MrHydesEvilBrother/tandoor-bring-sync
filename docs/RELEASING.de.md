@@ -44,6 +44,12 @@ geprüfte Richtlinienänderung. Alte Bootstrap-/Release-as-Overrides bleiben aus
    main ist zur Wiederaufnahme verfügbar und hat dasselbe Veröffentlichungsverhalten.
 
 VERSION, OCI-Label, Manifest und Änderungsprotokoll werden gemeinsam geändert.
+
+Wenn Release Please aus den bereits gemergten Änderungen keine Release Notes
+erstellt, bereite einen regulären Pull Request vor. Formuliere die Release Notes
+als Conventional-Commit-Betreffzeilen und ergänze `Release-As: <version>` als
+Footer. Übernimm den Footer in den Squash-Commit, damit Release Please nach dem
+geprüften Merge den Release-PR für diese Version vorbereiten kann.
 Der aktuelle Release-PR und sein Head stehen unter
 [offenen Pull Requests](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/pulls).
 
