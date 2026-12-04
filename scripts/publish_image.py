@@ -12,9 +12,15 @@ import subprocess
 import tarfile
 import tempfile
 
-from image_bundle import IMAGE, SOURCE, digest, inspect, materialize
+from image_bundle import IMAGE, INDEX, SOURCE, digest, inspect, materialize
 
 VERSION = re.compile(r'^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-beta\.(0|[1-9]\d*))?$')
+REGISTRY_ERROR = re.compile(
+    r': (BLOB_UNKNOWN|BLOB_UPLOAD_INVALID|BLOB_UPLOAD_UNKNOWN|DENIED|DIGEST_INVALID|'
+    r'MANIFEST_BLOB_UNKNOWN|MANIFEST_INVALID|MANIFEST_UNKNOWN|MANIFEST_UNVERIFIED|'
+    r'NAME_INVALID|NAME_UNKNOWN|SIZE_INVALID|TAG_INVALID|TOOMANYREQUESTS|'
+    r'UNAUTHORIZED|UNAVAILABLE|UNSUPPORTED):'
+)
 
 
 def version_key(version):
@@ -26,22 +32,56 @@ def version_key(version):
 
 
 class Registry:
-    def command(self, *args):
-        return subprocess.check_output(['skopeo', *args], stderr=subprocess.PIPE, timeout=300)
+    def command(self, *args, stdin=None):
+        operation = ' '.join(args[:2]) if args[0] == 'auth' else args[0]
+        try:
+            return subprocess.run(['crane', *args], input=stdin, capture_output=True,
+                                  check=True, timeout=300).stdout
+        except subprocess.CalledProcessError as error:
+            message = error.stderr.decode(errors='replace').strip()
+            if args[0] == 'manifest':
+                ref = args[1]
+                image, _, tag = ref.rpartition(':')
+                host, _, repository = image.partition('/')
+                if message == (f'Error: fetching manifest {ref}: '
+                               f'GET https://{host}/v2/{repository}/manifests/{tag}: '
+                               'MANIFEST_UNKNOWN: manifest unknown'):
+                    return None
+            # Registry responses and URLs can contain credentials. Emit only
+            # recognized codes and fixed descriptions, never subprocess output.
+            diagnostic = REGISTRY_ERROR.search(message)
+            status = re.search(r'unexpected status code ([45][0-9]{2})\b', message)
+            if status and (not diagnostic or status.start() < diagnostic.start()):
+                reason = 'HTTP ' + status[1]
+            elif diagnostic:
+                reason = diagnostic[1]
+            else:
+                lower = message.lower()
+                reason = next((description for marker, description in (
+                    ('x509:', 'TLS certificate verification failed'),
+                    ('tls handshake', 'TLS handshake failed'),
+                    ('no such host', 'DNS lookup failed'),
+                    ('connection refused', 'connection refused'),
+                    ('connection reset', 'connection reset'),
+                    ('timeout', 'request timed out'),
+                    ('loading ', 'could not load the local OCI layout'),
+                    ('permission denied', 'permission denied'),
+                ) if marker in lower), 'unrecognized transport error')
+            raise RuntimeError(f'Crane {operation} failed (exit {error.returncode}): {reason}') from None
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f'Crane {operation} timed out after 300 seconds') from None
+        except OSError:
+            raise RuntimeError(f'Could not start Crane for {operation}') from None
+
+    def login(self, username, token):
+        self.command('auth', 'login', '--username', username, '--password-stdin', 'ghcr.io',
+                     stdin=token.encode())
 
     def raw(self, ref):
-        try:
-            return self.command('inspect', '--raw', 'docker://' + ref)
-        except subprocess.CalledProcessError as error:
-            message = error.stderr.decode(errors='replace').lower()
-            failed = any(reason in message for reason in ('unauthorized', 'authentication', 'denied', 'forbidden',
-                'timeout', 'timed out', 'certificate', 'x509', 'connection', '429', '502', '503'))
-            if not failed and any(reason in message for reason in ('manifest unknown', 'manifest_unknown', 'name unknown', 'name_unknown')):
-                return None
-            raise RuntimeError('Registry state is unavailable; no retry or absence inferred') from None
+        return self.command('manifest', ref)
 
     def version(self, ref):
-        config = json.loads(self.command('inspect', '--override-arch', 'amd64', '--config', 'docker://' + ref))
+        config = json.loads(self.command('config', '--platform', 'linux/amd64', ref))
         labels = config.get('config', {}).get('Labels', {})
         if (labels.get('org.opencontainers.image.source') != SOURCE or
                 not re.fullmatch('[a-f0-9]{40}', labels.get('org.opencontainers.image.revision', ''))):
@@ -51,10 +91,15 @@ class Registry:
         return result
 
     def tags(self, image):
-        return json.loads(self.command('list-tags', 'docker://' + image))['Tags']
+        return self.command('ls', image).decode().splitlines()
 
-    def copy(self, source, destination):
-        self.command('copy', '--all', '--preserve-digests', source, 'docker://' + destination)
+    def push(self, directory, destination):
+        # With one descriptor, push selects the verified index blob inside the
+        # layout. --index would push the enclosing index.json and change the digest.
+        self.command('push', directory, destination)
+
+    def tag(self, source, tag):
+        self.command('tag', source, tag)
 
 
 def publish(archive, revision, version, tag, *, visibility, registry=None, image=IMAGE):
@@ -68,7 +113,7 @@ def publish(archive, revision, version, tag, *, visibility, registry=None, image
     inspect([archive], revision, version, ['amd64', 'arm64'])
     with tarfile.open(archive) as stream:
         roots = json.load(stream.extractfile('index.json'))['manifests']
-    if len(roots) != 1:
+    if len(roots) != 1 or roots[0]['mediaType'] != INDEX:
         raise ValueError('Expected one tested multi-platform bundle root')
     candidate = roots[0]['digest']
     target = image + ':' + tag
@@ -97,7 +142,7 @@ def publish(archive, revision, version, tag, *, visibility, registry=None, image
     if existing is None:
         with tempfile.TemporaryDirectory(prefix='tested-oci-') as directory:
             materialize(archive, directory)
-            registry.copy('oci:' + directory + ':tested', target)
+            registry.push(directory, target)
     published = registry.raw(target)
     if published is None or digest(published) != candidate:
         raise RuntimeError('Version publication could not be verified; inspect the registry before retrying')
@@ -105,7 +150,7 @@ def publish(archive, revision, version, tag, *, visibility, registry=None, image
         if registry.raw(alias) != alias_before:
             raise ValueError('Alias changed concurrently; no overwrite authorized')
         if alias_before is None or digest(alias_before) != candidate:
-            registry.copy('docker://' + image + '@' + candidate, alias)
+            registry.tag(image + '@' + candidate, 'latest')
         observed = registry.raw(alias)
         if observed is None or digest(observed) != candidate:
             raise RuntimeError('Alias publication could not be verified')

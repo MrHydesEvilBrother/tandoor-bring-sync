@@ -7,8 +7,7 @@ Anmeldung aus GHCR laden. Der Versions-Tag `v0.2.0-beta.1` verweist auf das
 fertige Image mit den Lizenzhinweisen. Die Git-Referenz und die geprüften
 Laufzeit-Layer bleiben erhalten. Für beide Architekturen enthält derselbe
 zusätzliche Layer die Hinweise unter
-`/usr/share/doc/tandoor-bring-sync-container/`. Siehe auch
-[Einführung von `latest`](GHCR.de.md#den-öffentlichen-tag-latest-einführen).
+`/usr/share/doc/tandoor-bring-sync-container/`.
 
 ## Artefakte mit PowerShell herunterladen
 

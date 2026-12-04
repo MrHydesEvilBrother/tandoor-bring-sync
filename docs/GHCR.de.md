@@ -12,14 +12,14 @@ Release und veröffentlichtes Image sind getrennte Artefakte.
 | Tag | Bedeutung |
 | --- | --- |
 | `latest` | Verweist auf das neueste ausdrücklich freigegebene und geprüfte öffentliche Image, einschließlich Betas. |
-| `v<version>` | Unveränderlicher Versions-Tag, etwa das veröffentlichte `v0.2.0-beta.1`. Bei einer Wiederholung muss der OCI-Digest identisch sein. |
+| `v<version>` | Unveränderlicher Versions-Tag, etwa das veröffentlichte `v0.2.0-beta.2`. Bei einer Wiederholung muss der OCI-Digest identisch sein. |
 | `dev-<vollständiger main-SHA>` | Nur für private Tests. Solche Tags gehören in kein Paket, das öffentlich werden soll. |
 
-Setze `IMAGE_TAG` in `.env` oder in den Stack-Variablen von Portainer. Verwende
-`latest`, sobald der Tag verfügbar ist, oder lege dich für kontrollierte Updates
-und Rollbacks auf eine feste Version fest. Sichere vor einem Update das
-Datenvolume, lade das Image und stelle den Container erneut bereit. Öffentliche
-Images kannst du ohne Anmeldung laden.
+Setze `IMAGE_TAG` in `.env` oder in den Stack-Variablen von Portainer. Die Vorlage
+verwendet `latest`. Für kontrollierte Updates und Rollbacks kannst du eine
+feste Version wählen. Sichere vor einem Update das Datenvolume, lade das Image
+und stelle den Container erneut bereit. Öffentliche Images kannst du ohne
+Anmeldung laden.
 [Installation](INSTALL.de.md) · [Sicherung und Rollback](MAINTENANCE.de.md)
 
 ## Paket privat initialisieren
@@ -88,6 +88,10 @@ OCI-Digest. Betas und stabile Releases folgen derselben Versionsreihenfolge.
 Eine stabile Version steht über Betas mit derselben Versionsnummer. Nur ein
 geschützter, ausdrücklich freigegebener öffentlicher Release-Lauf darf
 `latest` aktualisieren.
+Der Publish-Job überträgt den geprüften OCI-Index mit Crane und kontrolliert
+nach jeder Tag-Aktualisierung den Digest. Prüfe nach der Veröffentlichung ohne
+Anmeldung, ob der Versions-Tag und gegebenenfalls das aktualisierte `latest`
+auf den geprüften Digest verweisen.
 
 Der Workflow ändert keine Sichtbarkeit. Vor der separat genehmigten
 Sichtbarkeitsänderung alle Versionen einschließlich ungetaggter Manifeste prüfen.
@@ -95,24 +99,6 @@ Historische Versionen und private Testinhalte dürfen dabei nicht offenliegen.
 Danach anonyme Manifest- und Image-Pulls mit leerem Registry-Anmeldespeicher
 prüfen. Ein öffentliches GHCR-Paket lässt sich bei GitHub nicht wieder privat
 schalten.
-
-## Den öffentlichen Tag `latest` einführen
-
-1. Lass in `.env.example` den veröffentlichten Tag `v0.2.0-beta.1` stehen, bis
-   `latest` öffentlich verfügbar ist.
-2. Sobald der geprüfte Workflow in `main` übernommen wurde, starte ihn auf dem
-   aktuellen `main` mit `mode=release`, `visibility=public`,
-   `authorization=publish-public-release`, der verifizierten Paket-ID und dem
-   genauen Commit-SHA und Git-Tag des freigegebenen Releases. Für beta.1 gleiche
-   den SHA, den öffentlichen Image-Digest und die zugehörigen Release-Dateien
-   mit dem [Digest-Nachweis für beta.1](container-beta.1-digests.json) ab.
-   Der Workflow verwendet das bereits geprüfte OCI-Bündel und lässt den
-   Versions-Tag bestehen. Alternativ kannst du `latest` zusammen mit beta.2
-   einführen, sobald das geprüfte Image und die passenden Quellen bereitstehen.
-   In beiden Fällen ist die Freigabe im geschützten Environment erforderlich.
-3. Prüfe ohne Registry-Anmeldung, ob `latest` und der Versions-Tag auf denselben
-   geprüften Multi-Plattform-Digest zeigen. Teste einen öffentlichen Pull mit
-   leerem Image-Cache. Setze anschließend `IMAGE_TAG=latest` in `.env.example`.
 
 ## Verteilung und Lizenzgrenzen
 

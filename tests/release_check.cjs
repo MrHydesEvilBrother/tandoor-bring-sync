@@ -147,6 +147,9 @@ function consistentFiles(pr,version) {
   assert.equal(secondRelease[0].prerelease,true);
   await (await load(github)).createReleases();await (await load(github)).createReleases();
   assert.equal(state.published,2);assert.deepEqual(state.tags.map(t=>t.name),['v0.2.0-beta.1','v0.2.0-beta.2']);
+  state.commits.unshift({sha:sha('f'),message:'chore: update GHCR publication and docs',files:['.github/workflows/images.yaml']});
+  assert.deepEqual(await (await load(github)).buildPullRequests(), []);
+  state.commits.shift();
   // The currently published beta.2 advances to beta.3, without publishing
   // that open candidate when an ordinary development merge runs the action.
   state.commits.unshift({sha:sha('f'),message:'feat: next beta feature',files:['selfservice/VERSION']});

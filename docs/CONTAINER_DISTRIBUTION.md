@@ -3,9 +3,9 @@
 [Deutsch](CONTAINER_DISTRIBUTION.de.md)
 
 The application is MIT-licensed. Other components retain their own licenses,
-including files in lower OCI layers. The public Compose installation uses an
-anonymous GHCR pull of the version tag. The served image must contain the
-required copyright and license notices and point to the matching source.
+including files in lower OCI layers. Compose can pull public images from GHCR
+anonymously. The served image must contain the required copyright and license
+notices and point to the matching source.
 
 ## Beta.1 build-only artifacts
 
@@ -26,9 +26,8 @@ and uses no registry credentials, Docker or WSL.
 
 Use the [PowerShell instructions](CONTAINER_DISTRIBUTION.de.md#artefakte-mit-powershell-herunterladen)
 to download and verify both artifacts. The initial GHCR version tag
-`v0.2.0-beta.1` points to the final notice-bearing image. Preserve the Git tag
-and use the exact prepared archive for any separately approved
-[initialization of `latest`](GHCR.md#roll-out-the-public-latest-tag).
+`v0.2.0-beta.1` points to the final notice-bearing image. Retain the Git tag and
+the exact prepared archive as the distribution record.
 
 ## Corresponding source distribution
 
