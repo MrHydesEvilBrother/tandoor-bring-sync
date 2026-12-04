@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0-beta.3](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/compare/v0.2.0-beta.2...v0.2.0-beta.3) (2026-12-04)
+
+
+### Bug Fixes
+
+* add English and German installation Quick Starts for Docker Compose and Portainer ([998b714](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/commit/998b714dc3f66e7510d5309976d328c4a33de8f6))
+* explain shared-list conflicts and suggest a separate household list ([998b714](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/commit/998b714dc3f66e7510d5309976d328c4a33de8f6))
+* explain Tandoor household item visibility in the user guides and source-selection hints ([998b714](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/commit/998b714dc3f66e7510d5309976d328c4a33de8f6))
+* use checksum-verified Crane for GHCR publication and verify OCI digests after tag updates ([998b714](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/commit/998b714dc3f66e7510d5309976d328c4a33de8f6))
+
 ## [0.2.0-beta.2](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/compare/v0.2.0-beta.1...v0.2.0-beta.2) (2026-12-03)
 
 

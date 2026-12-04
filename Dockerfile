@@ -8,7 +8,7 @@ LABEL org.opencontainers.image.revision="${VCS_REF}"
 LABEL org.opencontainers.image.licenses="MIT"
 # Generated from selfservice/VERSION by release-please; verified in CI.
 # x-release-please-start-version
-LABEL org.opencontainers.image.version="0.2.0-beta.2"
+LABEL org.opencontainers.image.version="0.2.0-beta.3"
 # x-release-please-end
 LABEL org.opencontainers.image.source="https://github.com/MrHydesEvilBrother/tandoor-bring-sync"
 # DSA-6657-1 and DSA-6661-1. Keep the security archive and versions fixed for repeatable builds.
