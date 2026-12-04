@@ -45,6 +45,11 @@ reviewed policy change.
 
 VERSION, OCI label, manifest and changelog are updated together in release PRs.
 
+If the merged changes do not produce release notes on their own, prepare a
+regular pull request with the release notes in its Conventional Commit subjects
+and a `Release-As: <version>` footer. Keep the footer in the squash commit so
+Release Please can prepare the versioned release PR after the reviewed merge.
+
 <a name="current-open-release-pr"></a>
 
 Check [open pull requests](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/pulls)
