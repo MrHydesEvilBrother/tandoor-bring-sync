@@ -1,6 +1,8 @@
 <section class="card"><div class="card-heading"><span class="pill">${t_step_lists}</span><h2>${t_lists_heading}</h2><p>${t_lists_intro}</p></div>
 <form method="post" action="${actions}/setup/lists"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}">
-<fieldset class="source-options"><legend>${t_source_selection}</legend>${sources}<label class="source-option"><input type="checkbox" name="include_unassigned" value="yes" ${unassigned_checked}><span>${t_source_unassigned}</span></label><p class="field-note">${t_source_unassigned_help}</p></fieldset>
+<fieldset class="source-options" aria-describedby="source-household-hint"><legend>${t_source_selection}</legend>
+<p class="field-note" id="source-household-hint">${t_source_household_hint}</p>
+${sources}<label class="source-option"><input type="checkbox" name="include_unassigned" value="yes" ${unassigned_checked}><span>${t_source_unassigned}</span></label><p class="field-note">${t_source_unassigned_help}</p></fieldset>
 <label for="target-list">${t_bring_list}</label><details class="field-help"><summary aria-label="${t_list_help_label}">?</summary><p>${t_list_help}</p></details><select id="target-list" name="bring_uuid" required ${target_disabled}>${targets}</select>${target_hidden}
 ${deletion_option}<p class="field-note">${list_refresh_note}</p><div class="actions"><span class="muted">${flow_note}</span><button class="primary" type="submit" ${disabled}>${t_continue} →</button></div></form>
 <form class="secondary-action" method="post" action="${actions}/setup/refresh"><input type=hidden name=csrf value="${csrf}"><input type="hidden" name="revision" value="${revision}"><button class="quiet" type="submit">↻ ${t_refresh_lists}</button></form></section>

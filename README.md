@@ -18,12 +18,38 @@ New Bring! items and free-text edits do not flow back to Tandoor. Deletion is of
 by default. Optional Tandoor → Bring! removal has safeguards and limits. Run one
 instance per data volume. [User guide](docs/USER_GUIDE.md)
 
-## Install
+## Quick Start
 
-The [installation guide](docs/INSTALL.md) walks through Docker Compose or
-Portainer and the HTTPS reverse proxy. A public GHCR image can be pulled
-anonymously using `docker-compose.yml` and `.env`. A GitHub source release and a container
-image are published separately.
+1. Use an existing Tandoor site at the root of an HTTPS origin. Download
+   [`compose-traefik.yaml`](compose-traefik.yaml) for Traefik with the Docker
+   provider, or [`docker-compose.yml`](docker-compose.yml) for nginx or Caddy.
+   Save [`.env.example`](.env.example) as `.env` alongside it.
+2. Set `TANDOOR_URL` to your public Tandoor HTTPS origin (no path or trailing
+   slash). Generate a UUIDv4 once with `cat /proc/sys/kernel/random/uuid` on
+   Linux or `[guid]::NewGuid().ToString()` in PowerShell. Set it as
+   `TANDOOR_INSTANCE_ID` and keep it with your configuration and matching
+   backups. Leave `IMAGE_TAG=latest` to pull the latest public GHCR image,
+   which can include a beta.
+3. Route `/bring-sync/` on the same HTTPS origin to the bridge and strip
+   `/bring-sync` once. Pass `Cookie` and `Origin` headers unchanged. Set
+   `TANDOOR_SESSION_COOKIE` if Tandoor uses a name other than `sessionid`, and
+   ensure the cookie covers `/bring-sync/`. Keep the backend port private and
+   preserve `Referrer-Policy: same-origin`. [Proxy requirements](docs/REVERSE_PROXY.md)
+   - **Traefik:** Set `TANDOOR_HOST` to the hostname and `TRAEFIK_NETWORK` to
+     the existing shared Docker network. Match `TRAEFIK_ENTRYPOINT` and
+     `TRAEFIK_CERT_RESOLVER` to your HTTPS setup. [Traefik configuration](docs/REVERSE_PROXY.md#traefik)
+   - **nginx or Caddy:** On the Docker host, use `127.0.0.1:8080` (or the
+     loopback port set by `BRIDGE_PORT`). For a containerized proxy, use a
+     restricted shared Docker network. [nginx](docs/REVERSE_PROXY.md#nginx-on-the-docker-host) · [Caddy](docs/REVERSE_PROXY.md#caddy-on-the-docker-host) · [Proxy in Docker](docs/REVERSE_PROXY.md#nginx-or-caddy-in-docker)
+4. **Compose:** Save the chosen file as `docker-compose.yml` and run
+   `docker compose pull && docker compose up -d` in that directory.
+   **Portainer:** In a Docker Standalone environment, go to **Stacks → Add stack → Upload**.
+   Upload the Compose file, use **Load variables from .env file** to load your
+   edited `.env`, and deploy the stack.
+5. Sign in to Tandoor and open `/bring-sync/` on the same site. Enter Tandoor
+   API tokens and Bring! credentials only in the authenticated wizard.
+
+[Detailed installation](docs/INSTALL.md) · [Install a fixed version](docs/INSTALL.md#get-two-files) · [Backup and rollback](docs/MAINTENANCE.md#backup-and-rollback)
 
 Corresponding container sources and licensing information are available under [Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases).
 

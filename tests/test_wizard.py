@@ -141,12 +141,13 @@ class WizardTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.status, 200, body[:500])
         return body
 
-    async def post(self, action, data=None, cookie='user-one', expected=303):
-        body = await self.get(cookie)
+    async def post(self, action, data=None, cookie='user-one', expected=303, *, language='en'):
+        body = await self.get(cookie, language=language)
         csrf = re.search(r'name=csrf value="([^"]+)"', body).group(1)
         revision = re.search(r'name="revision" value="([^"]+)"', body)
         form = {'csrf': csrf, **({'revision': revision.group(1)} if revision else {}), **(data or {})}
-        response = await self.client.post('/setup/' + action, data=form, headers=self.headers(cookie), allow_redirects=False)
+        headers = {**self.headers(cookie), 'Accept-Language': language}
+        response = await self.client.post('/setup/' + action, data=form, headers=headers, allow_redirects=False)
         text = await response.text()
         self.assertEqual(response.status, expected, text[:500])
         return response, form, text
@@ -294,9 +295,22 @@ class WizardTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_removed_list_and_shared_exclusivity_rechecked_at_activation(self):
         await self.advance(mode='shared')
-        self.vault.put({**profile(), 'user_id': 2, 'tandoor_url': ui.BASE})
-        await self.post('activate', {'confirm': 'yes'}, expected=409)
-        self.assertIsNone(self.vault.get(1))
+        other = {**profile(), 'user_id': 2, 'tandoor_url': ui.BASE, 'mode': 'own',
+                 'bring_list_name': 'Private destination name'}
+        self.vault.put(other)
+        messages = {
+            'en': ('when either connection syncs all visible items', 'Choose a separate named Tandoor list'),
+            'de': ('eine der Verbindungen alle sichtbaren Artikel abgleicht', 'eine eigene Einkaufsliste in Tandoor'),
+        }
+        for language, (restriction, suggestion) in messages.items():
+            with self.subTest(language=language):
+                _, _, body = await self.post('activate', {'confirm': 'yes'}, expected=409, language=language)
+                self.assertIn(restriction, body)
+                self.assertIn(suggestion, body)
+                for key in ('tandoor_token', 'bring_email', 'bring_password', 'bring_list_uuid', 'bring_list_name'):
+                    self.assertNotIn(other[key], body)
+                self.assertEqual(self.vault.get(2), other)
+                self.assert_read_only()
         self.vault.delete(2)
         self.targets = [self.targets[0]]
         await self.post('activate', {'confirm': 'yes'}, expected=409)
