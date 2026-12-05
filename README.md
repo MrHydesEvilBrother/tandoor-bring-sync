@@ -8,13 +8,66 @@ New Bring! items and text edits stay in Bring!. Linked Tandoor items can optiona
 
 ## Quick Start
 
-1. Run Tandoor at the root of an HTTPS site. Download [`compose-traefik.yaml`](compose-traefik.yaml) for Traefik or [`docker-compose.yml`](docker-compose.yml) for nginx or Caddy. Save [`.env.example`](.env.example) alongside it as `.env`.
-2. Set `TANDOOR_URL` to the public HTTPS origin without a path or trailing slash. Generate a UUIDv4 once for `TANDOOR_INSTANCE_ID` and keep it with your backups. On Linux, run `cat /proc/sys/kernel/random/uuid`. On PowerShell, run `[guid]::NewGuid().ToString()`. Use `IMAGE_TAG=latest` or [pin a release](docs/INSTALL.md#image-and-compatibility).
-3. Serve `/bring-sync/` on the same origin. With [Traefik](docs/REVERSE_PROXY.md#traefik), set `TANDOOR_HOST` and `TRAEFIK_NETWORK` for your existing proxy. With [nginx](docs/REVERSE_PROXY.md#nginx-on-the-docker-host) or [Caddy](docs/REVERSE_PROXY.md#caddy-on-the-docker-host) on the host, use `127.0.0.1:8080`. Both route and strip the prefix as shown in the examples. [Proxy in Docker](docs/REVERSE_PROXY.md#nginx-or-caddy-in-docker)
-4. With Compose, save the chosen file as `docker-compose.yml` and run `docker compose pull && docker compose up -d`. With Portainer Docker Standalone, open **Stacks → Add stack → Upload**, select your Compose file, load your edited `.env` and deploy.
-5. Sign in to Tandoor, open `/bring-sync/` on the same site and follow the setup wizard with test lists.
+**Prerequisites:** Tandoor at its own HTTPS origin without a subpath, Docker Compose v2 or Portainer (Docker Standalone).
 
-[Installation details](docs/INSTALL.md) · [Backup and rollback](docs/MAINTENANCE.md#backup-and-rollback)
+### 1. Download the files
+
+Choose the Compose file for your setup:
+
+- [Traefik](compose-traefik.yaml)
+- [nginx or Caddy](docker-compose.yml)
+
+Also download [`.env.example`](.env.example). Save the Compose file as `docker-compose.yml` and the template as `.env` in the same directory.
+
+### 2. Configure
+
+Generate a UUIDv4:
+
+```bash
+cat /proc/sys/kernel/random/uuid
+```
+
+Alternatively, in PowerShell: `[guid]::NewGuid().ToString()`.
+
+Set these values in `.env`:
+
+```dotenv
+IMAGE_TAG=latest
+TANDOOR_URL=https://tandoor.example.invalid
+TANDOOR_INSTANCE_ID=<your-uuid>
+```
+
+Replace the origin and UUID with your own values. Do not include a path or trailing slash in the origin. Keep the UUID for updates and backups. [Pin a release](docs/INSTALL.md#image-and-compatibility)
+
+### 3. Configure the reverse proxy
+
+Serve the bridge at `/bring-sync/` on the same HTTPS origin as Tandoor. The proxy must strip the path prefix.
+
+- [Traefik](docs/REVERSE_PROXY.md#traefik): Set `TANDOOR_HOST` and `TRAEFIK_NETWORK` and match your proxy's HTTPS settings.
+- [nginx](docs/REVERSE_PROXY.md#nginx-on-the-docker-host) or [Caddy](docs/REVERSE_PROXY.md#caddy-on-the-docker-host) on the host: Route requests to `127.0.0.1:8080` (or your configured `BRIDGE_PORT`).
+- [nginx or Caddy in Docker](docs/REVERSE_PROXY.md#nginx-or-caddy-in-docker): Use a shared Docker network.
+
+### 4. Start the container
+
+**Docker Compose**
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Portainer**
+
+Open **Stacks → Add stack → Upload**, upload the Compose file, import your edited `.env` using **Load variables from .env file**, and deploy the stack.
+
+### 5. Set up a connection
+
+Sign in to Tandoor and open the bridge on your Tandoor site, for example:
+
+`https://tandoor.example.invalid/bring-sync/`
+
+Follow the setup wizard. Start with disposable lists.
+
+[Installation details](docs/INSTALL.md) · [User guide](docs/USER_GUIDE.md) · [Backup and rollback](docs/MAINTENANCE.md#backup-and-rollback)
 
 ## Screenshots
 
