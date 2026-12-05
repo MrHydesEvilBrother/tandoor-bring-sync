@@ -2,25 +2,14 @@
 
 **English** · [Deutsch](TROUBLESHOOTING.de.md)
 
-<a name="english"></a>
-
-| Symptom | What to check |
+| Symptom | What to do |
 | --- | --- |
-| Compose says a variable is required | Use the edited `.env` in the same directory as `docker-compose.yml`, or load it into Portainer's stack variables. Set `TANDOOR_URL` and `IMAGE_TAG`. For Traefik, check the host and shared network. Locally, shell exports can override `.env` values. |
-| Host port already in use | Choose a free `BRIDGE_PORT` and update the host proxy upstream. [Check the host port](INSTALL.md#check-the-host-port) |
-| Image pull fails | Check that the exact tag is published in GHCR. For private images, check package read access and the classic token's `read:packages` scope. Authenticate the tool doing the pull. Portainer has its own registry settings. [Installation](INSTALL.md#private-image-access) |
-| HTTP 401 | Sign into Tandoor at the same HTTPS origin. Check cookie name, domain, Path and expiry, and that the bridge can validate the session over HTTPS. |
-| HTTP 403 | Check the form POST's Origin and CSRF token. Origin must exactly match `TANDOOR_URL`. If it is `null`, check for an overriding `no-referrer` policy. Restore `same-origin` and reload the form. |
-| HTTP 404 | Route `/bring-sync/` to the bridge and strip the prefix once. Check that the route wins over Tandoor's catch-all. |
-| HTTP 502 or an unhealthy container | Check logs, startup configuration and network reachability. A host proxy uses `BRIDGE_PORT`. A proxy on the shared Docker network uses `tandoor_bring:8080`. |
-| An existing installation looks empty or fails to open storage | Stop the bridge and inspect the actual `/data` mount. Check the project or stack name, the volume and its permissions. Restore the matching complete backup if needed. Preserve the original key. [Backup and rollback](MAINTENANCE.md#backup-and-rollback) |
+| Missing variable or port already in use | Load the edited `.env` from the Compose directory or into the Portainer stack. Set the required [configuration values](INSTALL.md#get-two-files). For a port conflict, set a free `BRIDGE_PORT` and update the host proxy upstream. |
+| Image pull fails | Check the exact tag and supported platforms in the [public package](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/pkgs/container/tandoor-bring-sync). |
+| HTTP 401 | Sign in to Tandoor on the same HTTPS origin. Check the cookie name, domain, path and expiry, and confirm the bridge can reach Tandoor over HTTPS. |
+| HTTP 403 while submitting a form | Keep the browser's original `Origin` header and the bridge's `Referrer-Policy: same-origin`. Reload the form after checking the [proxy settings](REVERSE_PROXY.md). |
+| HTTP 404 or 502 | For 404, confirm the route takes priority and strips `/bring-sync` once. For 502, check container health and the upstream address. A host proxy uses loopback and `BRIDGE_PORT`. A Docker proxy on the shared network uses `tandoor_bring:8080`. |
+| Existing connections are gone or storage fails to open | Stop the bridge. Check the actual `/data` mount, project or stack name, file permissions, origin and UUID. Keep the original key and [restore the matching backup](MAINTENANCE.md#backup-and-rollback) if needed. |
+| Setup succeeds but synchronization fails | Check that the signed-in user owns the Tandoor token and that it can read and write shopping lists. Check access to the selected lists in both services. Follow [safe next steps for conflicts](USER_GUIDE.md#conflicts-and-uncertain-results). |
 
-Use `docker compose logs tandoor_bring` with your usual project and file options
-or open the container's logs in Portainer. The health check confirms process
-availability. For list-access or sync problems, check token ownership, required
-read/write scope and Bring! account/list access with disposable lists. Share only
-sanitized diagnostics in support requests. [Proxy reference](REVERSE_PROXY.md) · [User guide](USER_GUIDE.md)
-
-<a name="deutsch"></a>
-
-[Deutsche Fassung](TROUBLESHOOTING.de.md)
+Check recent connection activity and container logs in Portainer or with `docker compose logs tandoor_bring`. Share sanitized error codes and UTC timestamps. Keep credentials, cookies and list contents private.

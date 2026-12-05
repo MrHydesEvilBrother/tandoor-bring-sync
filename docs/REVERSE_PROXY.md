@@ -1,56 +1,18 @@
-# Reverse proxy reference
+# Reverse proxy
 
 **English** · [Deutsch](REVERSE_PROXY.de.md)
 
-<a name="english"></a>
+Extend the existing Tandoor HTTPS site. Keep Tandoor at the root and route `/bring-sync/` to the bridge, stripping `/bring-sync` once. If you change `PUBLIC_PATH`, change both proxy rules as well. The bridge must reach the exact public Tandoor origin and trust its TLS certificate. The private hop from the proxy to the bridge can use HTTP.
 
-Extend your existing Tandoor HTTPS virtual host. Keep the normal Tandoor upstream,
-including login and `/api/`. Set `TANDOOR_URL` to its exact public HTTPS origin
-(scheme, hostname and port, with no path). Tandoor must run at the root of that
-origin. The bridge must be able to reach the same origin and trust its TLS
-certificate. The internal hop from proxy to bridge can use HTTP on loopback or a
-restricted Docker network. Keep the backend port off public interfaces.
-
-For a new volume, use the browser form of the origin, for example
-`https://tandoor.example.invalid` or `https://tandoor.example.invalid:8443`.
-At startup the bridge derives the expected browser Origin from the configured
-HTTPS origin. It lowercases the host and omits port 443. Other ports stay part
-of the comparison. Use an ASCII DNS name (Punycode for an international domain)
-or a standard IP address. Ambiguous URL spellings fail startup.
-
-Keep the existing `TANDOOR_URL` spelling for a bound volume, even if it contains
-uppercase letters or an explicit port 443. The vault binding and item UUID seeds
-still use that exact stored spelling. The browser must send the canonical
-Origin. Foreign, missing, duplicate and `null` Origin headers are rejected, and
-the existing session and CSRF checks still apply.
-
-Route `/bring-sync/` to the bridge and strip the prefix once. Change both the proxy
-route and strip rule if you change `PUBLIC_PATH`. Pass the browser's Cookie and
-Origin headers unchanged. Use the existing Tandoor session cookie name in
-`TANDOOR_SESSION_COOKIE`; its domain and Path must cover the bridge (normally
-Path `/`). Keep Tandoor's cookie and CSRF protections. Preserve the app's
-`Referrer-Policy: same-origin` on responses, including redirects and errors.
-Overriding it with `no-referrer` can produce `Origin: null` on form submissions
-and cause HTTP 403. Keep cookies, authorization headers and request bodies out of
-proxy logs. [Security details](../SECURITY.md)
+Pass the browser's `Cookie` and `Origin` headers unchanged. The Tandoor session cookie must cover the bridge path (normally `Path=/`). Preserve the bridge's `Referrer-Policy: same-origin`. A `no-referrer` override can cause form submissions to fail with HTTP 403. Keep port 8080 private and [protect sensitive request data](../SECURITY.md).
 
 ## Traefik
 
-Use [`compose-traefik.yaml`](../compose-traefik.yaml) by itself
-with your `.env`. Its labels match the Tandoor host and bridge path, strip the
-prefix and send traffic to port 8080. Traefik must already have its Docker
-provider, HTTPS entrypoint and certificate resolver configured. Both containers
-must join the existing network named by `TRAEFIK_NETWORK`. Set
-`TRAEFIK_ROUTER_PRIORITY` if needed so the bridge route wins over Tandoor's
-catch-all router. Keep one bridge router per Tandoor origin.
+Use [`compose-traefik.yaml`](../compose-traefik.yaml) on its own. Its labels route the configured host and path to the bridge and strip the prefix. Traefik needs a Docker provider, HTTPS entrypoint and certificate resolver. Set `TRAEFIK_NETWORK` to the actual existing Docker network the proxy can use to reach the bridge. Increase `TRAEFIK_ROUTER_PRIORITY` if Tandoor's catch-all takes precedence.
 
 ## nginx on the Docker host
 
-Add these locations inside the existing Tandoor TLS `server` block. Set the
-upstream port to `BRIDGE_PORT` if you changed it. The trailing slash on
-`proxy_pass` strips the prefix. Run `nginx -t` before reloading.
-
-### nginx
+Add these locations to the existing Tandoor TLS `server` block. Use the configured `BRIDGE_PORT` if it differs from 8080. Keep the trailing slash on `proxy_pass` to strip the prefix. Run `nginx -t` before reloading.
 
 ```nginx
 location = /bring-sync {
@@ -66,16 +28,7 @@ location ^~ /bring-sync/ {
 
 ## Caddy on the Docker host
 
-Inside the existing Tandoor HTTPS site block, add the redirect and
-`handle_path` below. If Tandoor currently uses a bare `reverse_proxy` directive
-for all requests, wrap that existing directive in a catch-all `handle { … }`
-block in the same site. Keep your existing Tandoor upstream address and settings.
-
-`handle_path` strips `/bring-sync` before forwarding to the bridge. Use the
-loopback host port from [`BRIDGE_PORT`](INSTALL.md#check-the-host-port) in the
-bridge's `reverse_proxy` directive. Run
-`caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` (adjust the
-config path as needed), then reload your running Caddy service.
+Add these directives to the existing Tandoor HTTPS site block. Wrap Tandoor's existing catch-all `reverse_proxy` in a `handle { … }` block. `handle_path` strips the bridge prefix. Use the configured `BRIDGE_PORT` and run `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` before reloading.
 
 ```caddyfile
 redir /bring-sync /bring-sync/ 308
@@ -86,16 +39,7 @@ handle_path /bring-sync/* {
 
 ## nginx or Caddy in Docker
 
-In your local `docker-compose.yml`, remove the bridge's `ports` section and attach the
-`tandoor_bring` service to a restricted network shared with the proxy. The proxy's
-own loopback is its container. Use `tandoor_bring:8080` instead of
-`127.0.0.1:8080` in the proxy examples and keep the trailing slash in nginx.
-For example, add `networks: [proxy_net]` to the service and declare the existing
-network at the top level. Replace the sample name with your network. Keep the
-bridge's outbound HTTPS access to Tandoor and Bring! and preserve this local
-Compose configuration at upgrades.
-
-### YAML
+In your local [`docker-compose.yml`](../docker-compose.yml), remove the bridge service's `ports` section and add `networks: [proxy_net]` to the `tandoor_bring` service. Declare the existing restricted network shared with the proxy at the top level. Use `tandoor_bring:8080` in place of `127.0.0.1:8080` in the proxy example. Keep outbound HTTPS access to Tandoor and Bring!.
 
 ```yaml
 networks:
@@ -103,11 +47,3 @@ networks:
     external: true
     name: replace-with-your-proxy-network
 ```
-
-<a name="deutsch"></a>
-
-[Deutsche Fassung](REVERSE_PROXY.de.md)
-
-<a name="nginx-oder-caddy-in-docker"></a>
-
-[nginx oder Caddy in Docker](REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker)
