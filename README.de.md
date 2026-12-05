@@ -8,13 +8,66 @@ Neue Bring!-Artikel und dort geänderte Texte bleiben in Bring!. Verknüpfte Tan
 
 ## Schnellstart
 
-1. Betreibe Tandoor im Stammverzeichnis einer HTTPS-Adresse. Lade [`compose-traefik.yaml`](compose-traefik.yaml) für Traefik oder [`docker-compose.yml`](docker-compose.yml) für nginx oder Caddy herunter. Speichere [`.env.example`](.env.example) im selben Verzeichnis als `.env`.
-2. Trage unter `TANDOOR_URL` die öffentliche HTTPS-Adresse ohne Pfad und abschließenden Schrägstrich ein. Erzeuge einmalig eine UUIDv4 als `TANDOOR_INSTANCE_ID` und bewahre sie mit deinen Sicherungen auf. Unter Linux geht das mit `cat /proc/sys/kernel/random/uuid`, in PowerShell mit `[guid]::NewGuid().ToString()`. Nutze `IMAGE_TAG=latest` oder [wähle eine feste Version](docs/INSTALL.de.md#image-und-kompatibilität).
-3. Leite `/bring-sync/` unter derselben Adresse weiter. Setze für [Traefik](docs/REVERSE_PROXY.de.md#traefik) `TANDOOR_HOST` und `TRAEFIK_NETWORK` passend zu deinem Proxy. Für [nginx](docs/REVERSE_PROXY.de.md#nginx-auf-dem-docker-host) oder [Caddy](docs/REVERSE_PROXY.de.md#caddy-auf-dem-docker-host) auf dem Host verwende `127.0.0.1:8080`. Die Beispiele zeigen, wie der Proxy den Pfad weiterleitet und das Präfix entfernt. [Proxy in Docker](docs/REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker)
-4. Für Compose speicherst du die gewählte Datei als `docker-compose.yml` und führst `docker compose pull && docker compose up -d` aus. In Portainer mit Docker Standalone wählst du **Stacks → Add stack → Upload**, lädst die Compose-Datei und die bearbeitete `.env` hoch und startest den Stack.
-5. Melde dich bei Tandoor an, öffne `/bring-sync/` auf derselben Website und folge dem Einrichtungsassistenten mit Testlisten.
+**Voraussetzungen:** Tandoor unter einer eigenen HTTPS-Adresse ohne Unterpfad, Docker Compose v2 oder Portainer (Docker Standalone).
 
-[Installationsanleitung](docs/INSTALL.de.md) · [Sicherung und Rollback](docs/MAINTENANCE.de.md#sicherung-und-rollback)
+### 1. Dateien herunterladen
+
+Wähle die passende Compose-Datei:
+
+- [Traefik](compose-traefik.yaml)
+- [nginx oder Caddy](docker-compose.yml)
+
+Lade zusätzlich [`.env.example`](.env.example) herunter. Speichere die Compose-Datei als `docker-compose.yml` und die Vorlage als `.env` im selben Verzeichnis.
+
+### 2. Konfiguration anpassen
+
+Erzeuge eine UUIDv4:
+
+```bash
+cat /proc/sys/kernel/random/uuid
+```
+
+Alternativ in PowerShell: `[guid]::NewGuid().ToString()`.
+
+Setze in der `.env`:
+
+```dotenv
+IMAGE_TAG=latest
+TANDOOR_URL=https://tandoor.example.invalid
+TANDOOR_INSTANCE_ID=<deine-uuid>
+```
+
+Ersetze Adresse und UUID durch deine Werte. Die Adresse darf keinen Pfad oder abschließenden Schrägstrich enthalten. Bewahre die UUID für Updates und Sicherungen auf. [Feste Version wählen](docs/INSTALL.de.md#image-und-kompatibilität)
+
+### 3. Reverse Proxy konfigurieren
+
+Die Bridge muss unter `/bring-sync/` auf derselben HTTPS-Adresse wie Tandoor erreichbar sein. Der Proxy entfernt dabei das Pfadpräfix.
+
+- [Traefik](docs/REVERSE_PROXY.de.md#traefik): Setze `TANDOOR_HOST` und `TRAEFIK_NETWORK` und übernimm die HTTPS-Einstellungen deines Proxys.
+- [nginx](docs/REVERSE_PROXY.de.md#nginx-auf-dem-docker-host) oder [Caddy](docs/REVERSE_PROXY.de.md#caddy-auf-dem-docker-host) auf dem Host: Leite Anfragen an `127.0.0.1:8080` weiter (bzw. deinen `BRIDGE_PORT`).
+- [nginx oder Caddy in Docker](docs/REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker): Verwende ein gemeinsames Docker-Netzwerk.
+
+### 4. Container starten
+
+**Docker Compose**
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Portainer**
+
+Öffne **Stacks → Add stack → Upload**, lade die Compose-Datei hoch, importiere die bearbeitete `.env` über **Load variables from .env file** und starte den Stack.
+
+### 5. Verbindung einrichten
+
+Melde dich bei Tandoor an und öffne die Bridge unter deiner Tandoor-Adresse, zum Beispiel:
+
+`https://tandoor.example.invalid/bring-sync/`
+
+Folge dem Einrichtungsassistenten. Verwende zunächst Testlisten.
+
+[Installationsanleitung](docs/INSTALL.de.md) · [Benutzerhandbuch](docs/USER_GUIDE.de.md) · [Sicherung und Rollback](docs/MAINTENANCE.de.md#sicherung-und-rollback)
 
 ## Bildschirmfotos
 
