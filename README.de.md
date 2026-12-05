@@ -2,103 +2,95 @@
 
 [English](README.md) · **Deutsch**
 
-Diese selbst gehostete Bridge überträgt Einkaufslistenartikel von Tandoor
-Recipes nach Bring!. Bei verknüpften Artikeln gleicht sie in beiden Apps ab,
-welche Artikel du abgehakt hast. Melde dich wie gewohnt bei Tandoor an und
-wähle die Listen aus, die du verbinden möchtest.
+Die selbst gehostete Bridge überträgt offene Einkaufsartikel von Tandoor Recipes nach Bring! und gleicht das Abhaken und erneute Öffnen verknüpfter Artikel in beide Richtungen ab. Melde dich bei Tandoor an, wähle deine Listen und prüfe die Vorschau, bevor du den Abgleich startest.
 
-## Funktionen
-
-- Überträgt offene Artikel aus Tandoor mit Namen, Mengen und Einheiten nach Bring!.
-- Gleicht das Setzen und Entfernen von Haken bei verknüpften Artikeln in beide Richtungen ab.
-- Unterstützt unabhängige Verbindungen mit verschlüsselten Zugangsdaten und einer Vorschau vor der Aktivierung.
-- Lässt unverknüpfte Bring!-Artikel unverändert und hält betroffene Zuordnungen bei Konflikten zur Prüfung an.
-- Kann den Abgleich pausierter oder archivierter Artikel nach geeigneten Änderungen in Tandoor oder nach manueller Prüfung fortsetzen.
-
-Neue Bring!-Einträge und Freitextänderungen werden nicht an Tandoor übertragen.
-Das automatische Entfernen von Artikeln ist standardmäßig aus. Wenn du es
-für Tandoor → Bring! einschaltest, gelten zusätzliche Prüfungen und Grenzen.
-Betreibe pro Datenvolume eine Instanz.
-[Benutzeranleitung](docs/USER_GUIDE.de.md)
+Neue Bring!-Artikel und dort geänderte Texte bleiben in Bring!. Verknüpfte Tandoor-Artikel lassen sich unter [bestimmten Voraussetzungen](docs/USER_GUIDE.de.md#optionales-entfernen) auch aus Bring! entfernen. Die Bridge ist eine Beta-Version und verwendet eine inoffizielle Bring!-API, die sich ändern kann.
 
 ## Schnellstart
 
-1. Tandoor muss bereits unter einer eigenen HTTPS-Adresse ohne Pfad laufen.
-   Lade für Traefik mit Docker-Provider [`compose-traefik.yaml`](compose-traefik.yaml)
-   herunter. Für nginx oder Caddy nimm [`docker-compose.yml`](docker-compose.yml).
-   Speichere [`.env.example`](.env.example) im selben Ordner als `.env`.
-2. Setze `TANDOOR_URL` auf die öffentliche HTTPS-Adresse von Tandoor (ohne Pfad
-   und abschließenden Schrägstrich). Erzeuge einmalig eine UUIDv4 unter Linux mit
-   `cat /proc/sys/kernel/random/uuid` oder in PowerShell mit
-   `[guid]::NewGuid().ToString()`. Trage sie als `TANDOOR_INSTANCE_ID` ein und
-   bewahre sie zusammen mit der Konfiguration
-   und den zugehörigen Sicherungen auf. Mit `IMAGE_TAG=latest` lädst du das
-   neueste öffentliche Image aus GHCR. Das kann auch eine Beta sein.
-3. Leite `/bring-sync/` auf derselben HTTPS-Adresse an die Bridge weiter und
-   entferne das Präfix `/bring-sync` genau einmal. Leite die Header `Cookie` und
-   `Origin` unverändert weiter. Setze `TANDOOR_SESSION_COOKIE`, falls Tandoor
-   einen anderen Namen als `sessionid` verwendet. Das Cookie muss für
-   `/bring-sync/` gelten. Halte den Backend-Port von außen unzugänglich und
-   behalte `Referrer-Policy: same-origin` bei. [Proxy-Anforderungen](docs/REVERSE_PROXY.de.md)
-   - **Traefik:** Setze `TANDOOR_HOST` auf den Hostnamen und `TRAEFIK_NETWORK`
-     auf das vorhandene gemeinsame Docker-Netzwerk. Passe `TRAEFIK_ENTRYPOINT`
-     und `TRAEFIK_CERT_RESOLVER` an deine HTTPS-Konfiguration an. [Traefik-Konfiguration](docs/REVERSE_PROXY.de.md#traefik)
-   - **nginx oder Caddy:** Verwende auf dem Docker-Host `127.0.0.1:8080` oder den
-     mit `BRIDGE_PORT` festgelegten Loopback-Port. Läuft der Proxy selbst in
-     Docker, nutze ein gemeinsames, zugriffsbeschränktes Docker-Netzwerk.
-     [nginx](docs/REVERSE_PROXY.de.md#nginx-auf-dem-docker-host) · [Caddy](docs/REVERSE_PROXY.de.md#caddy-auf-dem-docker-host) · [Proxy in Docker](docs/REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker)
-4. **Compose:** Speichere die gewählte Datei als `docker-compose.yml` und führe
-   in diesem Ordner `docker compose pull && docker compose up -d` aus.
-   **Portainer:** Öffne in der Docker-Standalone-Umgebung **Stacks → Add stack → Upload**.
-   Lade die Compose-Datei hoch, importiere deine bearbeitete `.env` über
-   **Load variables from .env file** und starte den Stack.
-5. Melde dich bei Tandoor an und öffne `/bring-sync/` auf derselben Website.
-   Gib Tandoor-API-Tokens und Bring!-Zugangsdaten nur im angemeldeten
-   Einrichtungsassistenten ein.
+**Voraussetzungen:** Tandoor unter einer eigenen HTTPS-Adresse ohne Unterpfad, Docker Compose v2 oder Portainer (Docker Standalone).
 
-[Ausführliche Installation](docs/INSTALL.de.md) · [Feste Version installieren](docs/INSTALL.de.md#zwei-dateien-vorbereiten) · [Sicherung und Rollback](docs/MAINTENANCE.de.md#sicherung-und-rollback)
+### 1. Dateien herunterladen
 
-Die passenden Container-Quellen und Lizenzinformationen findest du unter [Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases).
+Wähle die passende Compose-Datei:
 
-## Screenshots
+- [Traefik](compose-traefik.yaml)
+- [nginx oder Caddy](docker-compose.yml)
 
-Die Screenshots zeigen die Bridge mit synthetischen Testdaten.
+Lade zusätzlich [`.env.example`](.env.example) herunter. Speichere die Compose-Datei als `docker-compose.yml` und die Vorlage als `.env` im selben Verzeichnis.
 
-### Dark Mode
+### 2. Konfiguration anpassen
 
-<img src="docs/screenshots/connection-status-de.png" alt="Verbindungsübersicht im Dark Mode mit Quelllisten, Zielliste und erfolgreichem Abgleich" width="720">
+Erzeuge eine UUIDv4:
+
+```bash
+cat /proc/sys/kernel/random/uuid
+```
+
+Alternativ in PowerShell: `[guid]::NewGuid().ToString()`.
+
+Setze in der `.env`:
+
+```dotenv
+IMAGE_TAG=latest
+TANDOOR_URL=https://tandoor.example.invalid
+TANDOOR_INSTANCE_ID=<deine-uuid>
+```
+
+Ersetze Adresse und UUID durch deine Werte. Die Adresse darf keinen Pfad oder abschließenden Schrägstrich enthalten. Bewahre die UUID für Updates und Sicherungen auf. [Feste Version wählen](docs/INSTALL.de.md#image-und-kompatibilität)
+
+### 3. Reverse Proxy konfigurieren
+
+Die Bridge muss unter `/bring-sync/` auf derselben HTTPS-Adresse wie Tandoor erreichbar sein. Der Proxy entfernt dabei das Pfadpräfix.
+
+- [Traefik](docs/REVERSE_PROXY.de.md#traefik): Setze `TANDOOR_HOST` und `TRAEFIK_NETWORK` und übernimm die HTTPS-Einstellungen deines Proxys.
+- [nginx](docs/REVERSE_PROXY.de.md#nginx-auf-dem-docker-host) oder [Caddy](docs/REVERSE_PROXY.de.md#caddy-auf-dem-docker-host) auf dem Host: Leite Anfragen an `127.0.0.1:8080` weiter (bzw. deinen `BRIDGE_PORT`).
+- [nginx oder Caddy in Docker](docs/REVERSE_PROXY.de.md#nginx-oder-caddy-in-docker): Verwende ein gemeinsames Docker-Netzwerk.
+
+### 4. Container starten
+
+**Docker Compose**
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+**Portainer**
+
+Öffne **Stacks → Add stack → Upload**, lade die Compose-Datei hoch, importiere die bearbeitete `.env` über **Load variables from .env file** und starte den Stack.
+
+### 5. Verbindung einrichten
+
+Melde dich bei Tandoor an und öffne die Bridge unter deiner Tandoor-Adresse, zum Beispiel:
+
+`https://tandoor.example.invalid/bring-sync/`
+
+Folge dem Einrichtungsassistenten. Verwende zunächst Testlisten.
+
+[Installationsanleitung](docs/INSTALL.de.md) · [Benutzerhandbuch](docs/USER_GUIDE.de.md) · [Sicherung und Rollback](docs/MAINTENANCE.de.md#sicherung-und-rollback)
+
+## Bildschirmfotos
+
+Die Bilder zeigen fiktive Listen und Konten.
+
+<img src="docs/screenshots/connection-status-de.png" alt="Verbindungsstatus, verknüpfte Listen und Einstellungen" width="720">
 
 <details>
-<summary>Einrichtungsassistent mit Hilfe zur Bring!-Anmeldung</summary>
+<summary>Bring!-Einrichtungsassistent</summary>
 
-<img src="docs/screenshots/setup-wizard-de.png" alt="Bring!-Einrichtung mit aufklappbaren Anleitungen für Google, Apple und Facebook oberhalb der Eingabefelder" width="720">
+<img src="docs/screenshots/setup-wizard-de.png" alt="Bring!-Einrichtung mit Passworthilfe für die Anmeldung mit Google, Apple und Facebook" width="720">
 
 </details>
 
-### Light Mode
-
-<img src="docs/screenshots/connection-status-de-light.png" alt="Verbindungsübersicht im Light Mode mit erfolgreichem Abgleich" width="720">
-
 ## Dokumentation
 
-- [Bridge verwenden](docs/USER_GUIDE.de.md)
-- [Aktualisieren, sichern und wiederherstellen](docs/MAINTENANCE.de.md)
-- [Reverse Proxy einrichten](docs/REVERSE_PROXY.de.md) und [Fehler beheben](docs/TROUBLESHOOTING.de.md)
-- [Sicherheit](SECURITY.de.md), [Kompatibilität](docs/COMPATIBILITY.de.md) und [Drittanbieterhinweise](THIRD_PARTY_NOTICES.de.md)
-- [Vollständige Übersicht der englischen und deutschen Dokumentation](docs/INDEX.de.md)
+- [Installation und getestete Kompatibilität](docs/INSTALL.de.md) · [Reverse-Proxys](docs/REVERSE_PROXY.de.md)
+- [Benutzerhandbuch](docs/USER_GUIDE.de.md) · [Wartung](docs/MAINTENANCE.de.md) · [Fehlerbehebung](docs/TROUBLESHOOTING.de.md)
+- [Sicherheit](SECURITY.de.md) · [Container-Quellcode](docs/CONTAINER_DISTRIBUTION.de.md) · [Versionsverlauf (Englisch)](CHANGELOG.md)
+- [Problem melden](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/issues)
 
-## Projektstatus
+### Danksagung
 
-Das Projekt befindet sich in der Beta. Die verfügbaren Image-Tags stehen in
-der [GHCR-Anleitung](docs/GHCR.de.md#tags-and-availability).
-[Kompatibilität und Testgrenzen](docs/COMPATIBILITY.de.md)
+Danke an die Entwickler und Mitwirkenden von [Tandoor Recipes](https://github.com/TandoorRecipes/recipes) und [bring-api](https://github.com/miaucl/bring-api) sowie an alle, die die Bridge testen und Feedback geben.
 
-Diese inoffizielle Integration ist unabhängig von Tandoor Recipes und Bring! Labs AG.
-Sie verwendet eine inoffizielle Bring!-API, die sich ändern kann. [Änderungsprotokoll (Englisch)](CHANGELOG.md)
-
-## Danke
-
-Vielen Dank an alle, die [Tandoor Recipes](https://github.com/TandoorRecipes/recipes)
-und [bring-api](https://github.com/miaucl/bring-api) entwickeln und dazu beitragen.
-Ohne eure Arbeit wäre diese Integration nicht möglich.
-[Ausführliche Drittanbieterhinweise](THIRD_PARTY_NOTICES.de.md)
+[Drittanbieterhinweise und Lizenzen](THIRD_PARTY_NOTICES.de.md)

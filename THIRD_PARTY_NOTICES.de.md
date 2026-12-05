@@ -1,42 +1,18 @@
-# Drittanbieter-Software und Nutzungshinweise
+# Drittanbieterhinweise und Lizenzen
 
 [English](THIRD_PARTY_NOTICES.md) · **Deutsch**
 
-Für den Projektcode gilt die [MIT-Lizenz](LICENSE). Die Brücke ist ein
-unabhängiges, inoffizielles Projekt. Bring! Labs AG und die Entwickler von
-Tandoor Recipes sind weder beteiligt noch Sponsor oder offizieller Support.
-Namen von Diensten begründen keine Markenrechte oder Genehmigung.
-
-Bring! wird über den inoffiziellen Python-Client `bring-api` angesprochen.
-Dessen MIT-Lizenz erteilt keine Erlaubnis zur Nutzung des Dienstes über
-dessen Nutzungsbedingungen hinaus. Anmeldung und private API können sich
-ändern. Tandoor wird per HTTP-API angesprochen. Sein Servercode ist nicht
-enthalten. Seine Lizenz und Nutzungsbedingungen gelten separat.
+Für die Bridge gilt die [MIT-Lizenz](LICENSE). Das Projekt ist unabhängig von Tandoor Recipes und Bring! Labs AG. Für die Server-Software von Tandoor und den Bring!-Dienst gelten eigene Bedingungen. Die MIT-Lizenz des inoffiziellen Python-Clients gewährt keine Nutzungsrechte am Dienst.
 
 ## Mitwirkende und Herkunft
 
-[Tandoor Recipes](https://github.com/TandoorRecipes/recipes), seine
-Mitwirkenden und [vabene1111](https://github.com/vabene1111) stellen die
-Rezept- und Einkaufslisten-Anwendung bereit. Das
-[README für 2.7.2](https://github.com/TandoorRecipes/recipes/blob/2.7.2/README.md)
-nennt Projekt- und Sponsoring-Links. Die Brücke verteilt den Servercode nicht.
+[Tandoor Recipes](https://github.com/TandoorRecipes/recipes), die Mitwirkenden des Projekts und [vabene1111](https://github.com/vabene1111) stellen die Anwendung bereit. Die Bridge greift über deren HTTP-API darauf zu.
 
-Das [README von bring-api 1.1.2](https://github.com/miaucl/bring-api/blob/1.1.2/README.md)
-nennt [miaucl](https://github.com/miaucl) und [tr4nt0r](https://github.com/tr4nt0r).
-Das Projekt geht auf [eliasballs Python-Implementierung](https://github.com/eliasball/python-bring-api)
-zurück, einen minimalen Port von [foxriver76s Node-Implementierung](https://github.com/foxriver76/node-bring-api).
-Diese Anerkennung ergänzt die unveränderten Hinweise unten. Upstream
-dokumentiert den Wechsel zur neueren API. Eine stabile öffentliche
-Dienstversion ist nicht unabhängig bestätigt. [Kompatibilität](docs/COMPATIBILITY.de.md)
+[bring-api](https://github.com/miaucl/bring-api) nennt [miaucl](https://github.com/miaucl) und [tr4nt0r](https://github.com/tr4nt0r) als Mitwirkende. Das Projekt geht auf [eliasballs Python-Implementierung](https://github.com/eliasball/python-bring-api) zurück, eine Portierung von [foxriver76s Node-Implementierung](https://github.com/foxriver76/node-bring-api). [Danksagung des Projekts](https://github.com/miaucl/bring-api/blob/1.1.2/README.md#credits)
 
-## Python-Inventar
+## Python-Pakete
 
-Versionen und Lizenzangaben wurden anhand installierter Python-3.12-
-Linux-Wheels und deren Lizenzdateien geprüft. Unveränderte Originaldateien
-liegen unter `docs/third-party/` und im Image unter `/app/docs/third-party/`.
-Installierte Pakete behalten ihre Hinweise. `requirements.lock` enthält
-Hash-Prüfungen für beide Plattformen. Originaltexte einschließlich
-Copyright- und Vendor-Ausnahmen sind maßgeblich.
+Die Tabelle verlinkt auf die Originaldateien mit Urheberrechtshinweisen, Lizenzen und weiteren Hinweisen. Im Container liegen sie unter `/app/docs/third-party/`.
 
 | Paket | Angegebene Lizenz oder Kombination | Originalhinweise |
 | --- | --- | --- |
@@ -57,34 +33,10 @@ Copyright- und Vendor-Ausnahmen sind maßgeblich.
 | `typing_extensions==4.16.0` | PSF-2.0 | [Wheel-Hinweise](docs/third-party/typing_extensions-4.16.0/) |
 | `yarl==1.25.1` | Apache-2.0 | [Wheel-Hinweise](docs/third-party/yarl-1.25.1/) |
 
-`aiohttp` enthält zusätzlich zum Apache-2.0-Code die MIT-lizenzierte
-llhttp-Komponente samt Hinweis. `cryptography` erlaubt Apache-2.0 **oder**
-BSD-3-Clause. `orjson` führt MPL-2.0 **und** (Apache-2.0 **oder** MIT).
-MPL-Dateien behalten ihre Pflichten bei Verbreitung oder Änderung.
-Apache- und andere anwendbare Hinweise und Lizenztexte bleiben bei
-Weitergabe zusammen mit den Artefakten erhalten.
+`aiohttp` enthält die MIT-lizenzierte Komponente llhttp. Für die betreffenden Dateien von `orjson` gelten die Bedingungen der MPL. Bewahre bei der Weitergabe die geltenden Originalhinweise und Lizenztexte zusammen mit den Dateien auf.
 
-## Container und native Komponenten
+## Container-Komponenten
 
-Das Image enthält Python, Debian-Pakete und deren jeweilige Lizenzen.
-Debian-Hinweise liegen unter `/usr/share/doc/<package>/copyright`.
-Native Wheels können Rust-/C-Bibliotheken, OpenSSL oder weitere
-Plattformbestandteile bündeln. Erhalte Hinweise aus Wheels und Basis-Image.
-Das Python-Inventar deckt nicht alle nativen Komponenten ab. Vor öffentlicher
-Verteilung müssen Inventar, Lizenzen und Quellpflichten für amd64 und arm64
-geprüft werden. Öffentliche Images brauchen separate Freigabe.
-[Verteilungsgrenzen](docs/GHCR.de.md#verteilung-und-lizenzgrenzen)
+Das Image enthält außerdem CPython, Debian-Pakete und native Bibliotheken. Dazu zählen auch Komponenten in tieferen Image-Layern. Debian-Pakethinweise findest du unter `/usr/share/doc/<package>/copyright`. Die Quellarchive der [veröffentlichten Releases](https://github.com/MrHydesEvilBrother/tandoor-bring-sync/releases) enthalten plattformspezifische Quellmanifeste und Hinweise für Linux auf amd64 und arm64. [Passenden Quellcode herunterladen und prüfen](docs/CONTAINER_DISTRIBUTION.de.md)
 
-Prüfe bei Updates und Plattformwechsel Paketversionen, Metadaten, Texte
-und native Komponenten. PyPI-Metadaten stehen unter
-`https://pypi.org/project/<distribution>/<version>/`. Open-Source-Lizenzen
-des Clients bestimmen keine Dienstzugriffsrechte.
-
-## Browserwerkzeuge für Tests
-
-Die optionalen Browsertests und CI nutzen
-[Playwright 1.62.1](https://github.com/microsoft/playwright/blob/v1.62.1/LICENSE)
-unter Apache-2.0 sowie separat installiertes Chrome/Chromium mit dessen
-jeweiligen Komponentenlizenzen. Diese Werkzeuge gehören weder zu den
-Laufzeitabhängigkeiten noch zum Anwendungs-Image. Fixtures und Screenshots
-verwenden künstliche Konten und Listen.
+Die Browsertests verwenden [Playwright](https://github.com/microsoft/playwright/blob/v1.62.1/LICENSE) (Apache-2.0) sowie separat installiertes Chrome oder Chromium mit den jeweiligen Komponentenlizenzen. Diese Werkzeuge sind im Anwendungs-Image nicht enthalten.

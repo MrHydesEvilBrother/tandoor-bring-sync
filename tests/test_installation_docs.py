@@ -32,11 +32,18 @@ class InstallationDocsTests(unittest.TestCase):
                         headings = re.findall(r'^#+ (.+)$', target.read_text(), re.MULTILINE)
                         self.assertIn(anchor, [heading.lower().replace(' ', '-') for heading in headings], link)
 
-    def test_household_guides_link_to_upstream_and_ownership_rules(self):
+    def test_household_guides_explain_shared_list_restrictions(self):
         for suffix, heading in (('', 'Multiple households in one Tandoor space'),
                                 ('.de', 'Mehrere Haushalte in einem Tandoor-Bereich')):
             with self.subTest(language=suffix or 'en'):
                 guide = (ROOT / f'docs/USER_GUIDE{suffix}.md').read_text()
                 section = guide.split(f'\n### {heading}\n', 1)[1].split('\n## ', 1)[0]
                 self.assertIn('](https://github.com/TandoorRecipes/recipes/issues/4986)', section)
-                self.assertIn(f'](OWNERSHIP{suffix}.md)', section)
+                if suffix:
+                    restrictions = ('nur zu einer aktiven Verbindung', 'alle sichtbaren Artikel',
+                                    'nur eigene Artikel', 'unterschiedliche Bring!-Ziele')
+                else:
+                    restrictions = ('only one active connection', 'all visible items',
+                                    'only their own items', 'separate Bring! destinations')
+                for restriction in restrictions:
+                    self.assertIn(restriction, section)
